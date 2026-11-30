@@ -1,0 +1,17 @@
+{
+  "name": "Roomie — Encuentra tu piso y tu gente en Madrid",
+  "short_name": "Roomie",
+  "description": "Alojamiento universitario y búsqueda de compañeros verificados en Madrid para estudiantes nacionales e internacionales.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f7f5",
+  "theme_color": "#176b5a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

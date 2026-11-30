@@ -1,4 +1,4 @@
-/* Roomie Core App: State, Rich Matching, Filters, Comparator, Modals, Chat Translation, Verification & Host Pro Panel */
+/* Roomie Core App: State, 148 Listings Pagination, Roommates Tab, Budget Planner, Share/URL State, Fav Tracker, Verification & Host Pro */
 
 const DEFAULT_STATE = {
   lang: "es",
@@ -10,7 +10,10 @@ const DEFAULT_STATE = {
   showCercanias: false,
   activeCercaniasLine: "all",
   favorites: [1, 3],
+  favMeta: {},
   compareIds: null,
+  groupMateIds: [],
+  budgetPrefs: { transit: 20, food: 220 },
   unlockedPrivateIds: [],
   customListings: [],
   customReviews: {},
@@ -78,6 +81,9 @@ function loadState() {
       ...structuredClone(DEFAULT_STATE),
       ...parsed,
       referencePoint: { ...DEFAULT_STATE.referencePoint, ...(parsed.referencePoint || {}) },
+      favMeta: parsed.favMeta || {},
+      groupMateIds: Array.isArray(parsed.groupMateIds) ? parsed.groupMateIds : [],
+      budgetPrefs: { ...DEFAULT_STATE.budgetPrefs, ...(parsed.budgetPrefs || {}) },
       checklist: { ...DEFAULT_STATE.checklist, ...(parsed.checklist || {}) },
       visits: Array.isArray(parsed.visits) ? parsed.visits : [],
       profile: mergedProfile,
@@ -109,10 +115,14 @@ const $ = (s) => document.querySelector(s);
 const grid = $("#listingGrid");
 
 let currentView = "search";
+let visibleCardsLimit = 24;
 let activeDetailId = null;
 let activePhotoIndex = 0;
 let activeThreadId = null;
 let activeVisitListingId = null;
+let matesCampusScope = "all";
+let matesOriginFilter = "all";
+let mobileMapMode = false;
 let videoTimer = null;
 let videoStep = 0;
 let videoPlaying = false;
@@ -202,13 +212,10 @@ function computeCompatibility(listing) {
 
   if (p.schedule === lp.schedule) score += 7;
   else if (p.schedule === "balanced" || lp.schedule === "balanced") score += 3;
-
   if (p.cleanliness === lp.cleanliness) score += 7;
   else if (p.cleanliness === "medium" || lp.cleanliness === "medium") score += 3;
-
   if (p.vibe === lp.vibe) score += 5;
   else if (p.vibe === "balanced" || lp.vibe === "balanced") score += 2;
-
   if (p.pets === lp.pets || lp.pets === "ok") score += 3;
 
   const lSmoke = listing.smoking || lp.smoking || "no";
@@ -223,6 +230,23 @@ function computeCompatibility(listing) {
   else if (sharedLangs.length === 1) score += 3;
 
   return Math.min(99, Math.max(60, score));
+}
+
+function computeRoommateMatch(seeker) {
+  const p = state.profile;
+  const userLangs = Array.isArray(p.languages) && p.languages.length ? p.languages : ["ES"];
+  const sharedLangs = userLangs.filter((l) => (seeker.languages || ["ES"]).includes(l));
+  let score = 69;
+  if (seeker.universityId === state.university) score += 8;
+  if (p.schedule === seeker.schedule) score += 6;
+  else if (p.schedule === "balanced" || seeker.schedule === "balanced") score += 3;
+  if (p.cleanliness === seeker.cleanliness) score += 6;
+  if (p.vibe === seeker.vibe) score += 4;
+  if (p.pets === seeker.pets || seeker.pets === "ok") score += 2;
+  if (p.smoking === seeker.smoking) score += 4;
+  if (sharedLangs.length >= 2) score += 5;
+  else if (sharedLangs.length === 1) score += 3;
+  return Math.min(99, Math.max(62, score));
 }
 
 function getCompatibilityReasons(listing) {
@@ -299,7 +323,23 @@ function getBookingFee(listing) {
   return { rate: 0.04, amount, label: en ? `${formatMoney(amount)} (4% Roomie escrow)` : `${formatMoney(amount)} (4% protección Roomie)` };
 }
 
-/* Locale & Currency Synchronization */
+function getFavMeta(listingId) {
+  const meta = (state.favMeta && state.favMeta[listingId]) || {};
+  return { status: meta.status || "todo", note: meta.note || "" };
+}
+
+function getFavStatusLabel(statusKey) {
+  const map = {
+    todo: t("fav_status_todo"),
+    contacted: t("fav_status_contacted"),
+    visit: t("fav_status_visit"),
+    finalist: t("fav_status_finalist"),
+    discarded: t("fav_status_discarded")
+  };
+  return map[statusKey] || map.todo;
+}
+
+/* Locale & Currency Synchronization (100% ES / EN) */
 function updateBudgetOptions() {
   const sel = $("#budget");
   if (!sel) return;
@@ -313,11 +353,38 @@ function updateBudgetOptions() {
   sel.value = current;
 }
 
+function renderAiSuggestions() {
+  const box = $("#aiSuggestions");
+  if (!box) return;
+  const en = getCurrentLang() === "en";
+  const chips = en
+    ? [
+        { q: "Moving from abroad, need empadronamiento & English host", l: "🌍 Moving from abroad" },
+        { q: "Looking for Erasmus 4-5 month flat", l: "🎓 Erasmus 4–5 mo" },
+        { q: "Find roommates for my campus", l: "👥 Find roommates" },
+        { q: "Entire studio without sharing", l: "Solo studio" },
+        { q: "Cheap flat with bills included", l: "Budget & bills incl." }
+      ]
+    : [
+        { q: "Vengo del extranjero y busco empadronamiento e inglés", l: "🌍 Vengo del extranjero" },
+        { q: "Busco piso Erasmus 4-5 meses", l: "🎓 Erasmus 4–5m" },
+        { q: "Quiero encontrar compañeros de piso para formar grupo", l: "👥 Buscar compañeros" },
+        { q: "Quiero vivir sin compartir, ¿qué estudios hay?", l: "Sin compartir" },
+        { q: "Busco algo barato con gastos incluidos por dinero", l: "Barato y gastos incl." }
+      ];
+  box.innerHTML = chips.map((c) => `<button type="button" data-ai="${escapeHtml(c.q)}">${escapeHtml(c.l)}</button>`).join("");
+  box.querySelectorAll("[data-ai]").forEach((b) => b.addEventListener("click", () => handleAiQuery(b.dataset.ai)));
+}
+
 function applyLocaleUI() {
   document.documentElement.lang = getCurrentLang();
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.dataset.i18n;
     if (key) el.textContent = t(key);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    const key = el.dataset.i18nPlaceholder;
+    if (key) el.placeholder = t(key);
   });
   document.querySelectorAll("[data-lang]").forEach((btn) => {
     const active = btn.dataset.lang === getCurrentLang();
@@ -325,15 +392,17 @@ function applyLocaleUI() {
     btn.setAttribute("aria-pressed", String(active));
   });
   if ($("#currencySelect")) $("#currencySelect").value = getCurrentCurrency();
-  if ($("#addressSearchInput")) $("#addressSearchInput").placeholder = t("search_addr_placeholder");
-  if ($("#aiInput")) $("#aiInput").placeholder = t("ai_placeholder");
-  if ($("#chatInput")) $("#chatInput").placeholder = t("chat_placeholder");
   const budgetPill = document.querySelector('[data-quick-filter="budget480"]');
   if (budgetPill) budgetPill.textContent = getCurrentLang() === "en" ? `Up to ${formatMoney(480)}/mo` : `Hasta ${formatMoney(480)}/mes`;
+  if ($("#mobileMapToggle")) {
+    $("#mobileMapToggle").textContent = mobileMapMode ? t("mobile_show_list") : t("mobile_show_map");
+  }
 
   updateBudgetOptions();
   populateReferencePoints();
   renderChatQuickReplies();
+  renderAiSuggestions();
+  updatePublishPlanPerk($("#publishHostPlan")?.value || "free");
   if ($("#aiMessages") && !$("#aiMessages").children.length) {
     appendAiMessage(t("ai_greeting", { n: getAllListings().length }));
   }
@@ -348,6 +417,7 @@ function setLanguage(lang) {
   if (!$("#hostPanelBackdrop").hidden) renderHostPanel();
   if (!$("#arrivalBackdrop").hidden) renderMadridChecklist();
   if (!$("#chatBackdrop").hidden && activeThreadId) openThread(activeThreadId);
+  if (!$("#shareBackdrop").hidden && activeDetailId) openShareModal(activeDetailId);
   showToast(state.lang === "en" ? "Language switched to English" : "Idioma cambiado a Español");
 }
 
@@ -358,6 +428,7 @@ function setCurrency(code) {
   render();
   if (!$("#detailBackdrop").hidden && activeDetailId) openDetail(activeDetailId);
   if (!$("#hostPanelBackdrop").hidden) renderHostPanel();
+  if (!$("#shareBackdrop").hidden && activeDetailId) openShareModal(activeDetailId);
   showToast(getCurrentLang() === "en" ? `Prices shown in ${state.currency} (approx.)` : `Precios orientativos en ${state.currency}`);
 }
 
@@ -443,6 +514,7 @@ function getFilteredListings() {
   const checked = [...document.querySelectorAll("#filters input[value]:checked")].map((i) => i.value);
 
   const filtered = all.filter((l) => {
+    if (mapBoundsFilter && currentView === "search" && !mapBoundsFilter.contains(l.markers)) return false;
     if (maxKm !== null && l.distanceKm > maxKm) return false;
     if (maxKm === null && proximity !== "all" && l.proximity !== proximity) return false;
     if (l.price > maxPrice) return false;
@@ -502,6 +574,34 @@ function toggleCompareListing(id) {
   render();
 }
 
+function copyTextToClipboard(text, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => showToast(okMsg));
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.append(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch {}
+    ta.remove();
+    showToast(okMsg);
+  }
+}
+
+function copyComparisonSummary(selectedListings) {
+  const ref = getActiveReferencePoint();
+  const en = getCurrentLang() === "en";
+  const lines = [
+    en ? `🏠 Roomie Madrid Comparison (from ${ref.short}):` : `🏠 Comparativa Roomie Madrid (desde ${ref.short}):`,
+    ...selectedListings.map((l, i) => {
+      const c = getMonthlyCostInfo(l);
+      const tr = l.primaryTransit;
+      return `${i + 1}. ${l.title} — ${formatMoney(c.totalMonthly)}/${en ? "mo" : "mes"} (${l.distanceKm} km, ${tr.icon} ${tr.name} ${tr.walkMinutes}m, ${l.compatibility}% match${l.empadronamiento ? ", Empadronamiento" : ""})`;
+    })
+  ];
+  copyTextToClipboard(lines.join("\n"), en ? "Comparison summary copied for WhatsApp!" : "Resumen comparativo copiado para WhatsApp");
+}
+
 function renderFavoritesComparator(favList) {
   const panel = $("#comparePanel");
   if (!panel) return;
@@ -531,9 +631,7 @@ function renderFavoritesComparator(favList) {
   }
 
   const ref = getActiveReferencePoint();
-  const selectedListings = state.compareIds
-    .map((id) => favList.find((l) => l.id === id))
-    .filter(Boolean);
+  const selectedListings = state.compareIds.map((id) => favList.find((l) => l.id === id)).filter(Boolean);
 
   const selectorPills = favList.map((l) => {
     const active = state.compareIds.includes(l.id);
@@ -599,39 +697,36 @@ function renderFavoritesComparator(favList) {
         l.bilingualContract ? `<span class="intl-tag">${t("card_bilingual")}</span>` : "",
         l.noGuarantor ? `<span class="intl-tag nog">${t("card_no_guarantor")}</span>` : ""
       ].filter(Boolean).join(" ");
-      return `<td><div class="card-intl-strip" style="margin:0">${tags || '<small style="color:var(--muted)">ES estándar</small>'}</div></td>`;
+      return `<td><div class="card-intl-strip" style="margin:0">${tags || '<small style="color:var(--muted)">ES</small>'}</div></td>`;
     }).join("");
 
     const stayCols = selectedListings.map((l) => `
-      <td>
-        <strong>${escapeHtml(l.stayMeta.availabilityLabel)}</strong><br>
-        <small style="color:var(--muted)">${en ? "Min." : "Mín."} ${l.stayMeta.minStayMonths} ${en ? "mo" : "meses"}</small>
-      </td>`).join("");
+      <td><strong>${escapeHtml(l.stayMeta.availabilityLabel)}</strong><br><small style="color:var(--muted)">${en ? "Min." : "Mín."} ${l.stayMeta.minStayMonths} ${en ? "mo" : "meses"}</small></td>`).join("");
 
     const depositCols = selectedListings.map((l) => {
       const fee = getBookingFee(l);
-      return `<td>
-        <strong>${escapeHtml(l.conditions?.deposit || "1 mes")}</strong><br>
-        <small style="color:var(--muted)">${escapeHtml(fee.label)}</small>
-      </td>`;
+      return `<td><strong>${escapeHtml(l.conditions?.deposit || "1 mes")}</strong><br><small style="color:var(--muted)">${escapeHtml(fee.label)}</small></td>`;
+    }).join("");
+
+    const statusCols = selectedListings.map((l) => {
+      const meta = getFavMeta(l.id);
+      return `<td><strong>${escapeHtml(getFavStatusLabel(meta.status))}</strong>${meta.note ? `<br><small style="color:var(--muted)">"${escapeHtml(meta.note)}"</small>` : ""}</td>`;
     }).join("");
 
     const compatCols = selectedListings.map((l) => {
       const best = l.compatibility === maxCompat;
       return `<td class="${best ? "compare-best" : ""}">
         <strong>${l.compatibility}% ${t("card_compat")}</strong><br>
-        <small style="color:var(--muted)">${(l.languages || ["ES"]).join(" / ")} · ${l.verified ? t("card_verified") : ""}</small>
+        <small style="color:var(--muted)">${(l.languages || ["ES"]).join(" / ")}</small>
         ${best ? `<br><span class="compare-best-tag">${t("compare_best_match")}</span>` : ""}
       </td>`;
     }).join("");
 
     const actionCols = selectedListings.map((l) => `
-      <td>
-        <div class="compare-actions-cell">
-          <button type="button" class="secondary-button" data-compare-detail="${l.id}">${t("btn_view_detail")}</button>
-          <button type="button" class="primary-button" style="width:auto;height:auto" data-compare-chat="${l.id}">${t("btn_chat")}</button>
-        </div>
-      </td>`).join("");
+      <td><div class="compare-actions-cell">
+        <button type="button" class="secondary-button" data-compare-detail="${l.id}">${t("btn_view_detail")}</button>
+        <button type="button" class="primary-button" style="width:auto;height:auto" data-compare-chat="${l.id}">${t("btn_chat")}</button>
+      </div></td>`).join("");
 
     bodyHtml = `
       <div class="compare-table-wrap">
@@ -644,6 +739,7 @@ function renderFavoritesComparator(favList) {
             <tr><th>${t("compare_row_intl")}</th>${intlCols}</tr>
             <tr><th>${t("compare_row_stay")}</th>${stayCols}</tr>
             <tr><th>${t("compare_row_deposit")}</th>${depositCols}</tr>
+            <tr><th>${t("compare_row_status")}</th>${statusCols}</tr>
             <tr><th>${t("compare_row_compat")}</th>${compatCols}</tr>
             <tr><th>${t("compare_row_action")}</th>${actionCols}</tr>
           </tbody>
@@ -657,27 +753,167 @@ function renderFavoritesComparator(favList) {
         <h3>${t("compare_title", { n: selectedListings.length })}</h3>
         <p>${t("compare_sub", { ref: escapeHtml(ref.short) })}</p>
       </div>
-      <button type="button" class="secondary-button" id="toggleCompareCollapse">${compareCollapsed ? t("compare_show") : t("compare_hide")}</button>
+      <div class="compare-header-actions">
+        ${selectedListings.length >= 2 ? `<button type="button" class="secondary-button" id="shareCompareBtn">${t("compare_share")}</button>` : ""}
+        <button type="button" class="secondary-button" id="toggleCompareCollapse">${compareCollapsed ? t("compare_show") : t("compare_hide")}</button>
+      </div>
     </div>
     <div class="compare-selector">${selectorPills}</div>
     ${bodyHtml}`;
 
+  $("#shareCompareBtn")?.addEventListener("click", () => copyComparisonSummary(selectedListings));
   $("#toggleCompareCollapse")?.addEventListener("click", () => {
     compareCollapsed = !compareCollapsed;
     renderFavoritesComparator(favList);
   });
-  panel.querySelectorAll("[data-compare-pill]").forEach((btn) => btn.addEventListener("click", () => {
-    toggleCompareListing(Number(btn.dataset.comparePill));
-  }));
-  panel.querySelectorAll("[data-compare-remove]").forEach((btn) => btn.addEventListener("click", () => {
-    toggleCompareListing(Number(btn.dataset.compareRemove));
-  }));
-  panel.querySelectorAll("[data-compare-detail]").forEach((btn) => btn.addEventListener("click", () => {
-    openDetail(Number(btn.dataset.compareDetail));
-  }));
-  panel.querySelectorAll("[data-compare-chat]").forEach((btn) => btn.addEventListener("click", () => {
-    openThread(Number(btn.dataset.compareChat));
-  }));
+  panel.querySelectorAll("[data-compare-pill]").forEach((btn) => btn.addEventListener("click", () => toggleCompareListing(Number(btn.dataset.comparePill))));
+  panel.querySelectorAll("[data-compare-remove]").forEach((btn) => btn.addEventListener("click", () => toggleCompareListing(Number(btn.dataset.compareRemove))));
+  panel.querySelectorAll("[data-compare-detail]").forEach((btn) => btn.addEventListener("click", () => openDetail(Number(btn.dataset.compareDetail))));
+  panel.querySelectorAll("[data-compare-chat]").forEach((btn) => btn.addEventListener("click", () => openThread(Number(btn.dataset.compareChat))));
+}
+
+/* Roommates View ("Compañeros / Encuentra a tu gente") */
+function toggleGroupMate(rmId) {
+  const idx = state.groupMateIds.indexOf(rmId);
+  if (idx >= 0) {
+    state.groupMateIds.splice(idx, 1);
+  } else {
+    if (state.groupMateIds.length >= 3) {
+      showToast(getCurrentLang() === "en" ? "Max 4 people in a group (you + 3)" : "Máximo 4 personas en un grupo (tú + 3)");
+      return;
+    }
+    state.groupMateIds.push(rmId);
+  }
+  saveState();
+  renderRoommatesBoard();
+}
+
+function openRoommateThread(rmId) {
+  const seeker = SEEKING_ROOMMATES.find((r) => r.id === rmId);
+  if (!seeker) return;
+  const threadKey = `rm_${rmId}`;
+  if (!state.threads[threadKey]) {
+    state.threads[threadKey] = {
+      listingId: threadKey,
+      isRoommateThread: true,
+      host: { name: seeker.name, initials: seeker.initials, online: true, status: seeker.origin, response: "5 min" },
+      listingTitle: `${seeker.degree} · ${seeker.preferredZones.join(", ")}`,
+      unread: 0,
+      messages: [
+        {
+          sender: "received",
+          text: getCurrentLang() === "en"
+            ? `Hi! I'm ${seeker.name} (${seeker.origin}). I'm looking to team up for a flat near ${seeker.preferredZones[0]} — want to search together?`
+            : `¡Hola! Soy ${seeker.name} (${seeker.origin}). Estoy buscando compañeros para alquilar juntos por ${seeker.preferredZones[0]}, ¿nos organizamos?`,
+          time: getCurrentLang() === "en" ? "Now" : "Ahora"
+        }
+      ]
+    };
+    saveState();
+  }
+  openThread(threadKey);
+}
+
+function renderRoommatesBoard() {
+  const board = $("#roommatesBoard");
+  if (!board) return;
+  const en = getCurrentLang() === "en";
+  const uni = getSelectedUniversity();
+
+  const enriched = SEEKING_ROOMMATES.map((s) => ({
+    ...s,
+    match: computeRoommateMatch(s),
+    uniObj: UNIVERSITIES.find((u) => u.id === s.universityId)
+  })).filter((s) => {
+    if (matesCampusScope === "mine" && s.universityId !== state.university) return false;
+    if (matesOriginFilter === "intl" && !s.isInternational) return false;
+    if (matesOriginFilter === "national" && s.isInternational) return false;
+    return true;
+  }).sort((a, b) => b.match - a.match);
+
+  if ($("#roommatesNavCount")) $("#roommatesNavCount").textContent = SEEKING_ROOMMATES.length;
+
+  const groupMembers = SEEKING_ROOMMATES.filter((s) => state.groupMateIds.includes(s.id));
+  let groupBanner = "";
+  if (groupMembers.length) {
+    const avgBudget = Math.round(groupMembers.reduce((sum, m) => sum + m.budgetMax, 520) / (groupMembers.length + 1));
+    const combinedBudget = avgBudget * (groupMembers.length + 1);
+    groupBanner = `
+      <div class="mates-group-banner">
+        <div>
+          <strong>${t("mates_group_title", { n: groupMembers.length + 1 })}</strong>
+          <small>${groupMembers.map((m) => escapeHtml(m.name)).join(" · ")} — ${t("mates_group_budget", { budget: formatMoney(combinedBudget) })}</small>
+        </div>
+        <div class="mates-group-actions">
+          <button type="button" class="group-cta" id="searchForGroupBtn">${t("mates_group_search")}</button>
+          <button type="button" class="group-clear" id="clearGroupBtn">${t("mates_group_clear")}</button>
+        </div>
+      </div>`;
+  }
+
+  const cardsHtml = enriched.length
+    ? enriched.map((s) => {
+        const teamed = state.groupMateIds.includes(s.id);
+        return `<article class="mate-seeker-card ${teamed ? "teamed" : ""}">
+          <div class="mate-seeker-head">
+            <span class="mate-seeker-avatar">${escapeHtml(s.initials)}</span>
+            <div>
+              <strong>${escapeHtml(s.name)}, ${s.age}</strong>
+              <small>${s.isInternational ? "🌍" : "🇪🇸"} ${escapeHtml(s.origin)} · ${escapeHtml(s.degree)}</small>
+            </div>
+            <span class="mate-match-pill">${s.match}% ${t("card_compat")}</span>
+          </div>
+          <p class="mate-seeker-bio">${escapeHtml(en ? s.bio_en : s.bio_es)}</p>
+          <div class="mate-seeker-meta">
+            <span>💶 ≤ ${formatMoney(s.budgetMax)}/${en ? "mo" : "mes"}</span>
+            <span>📅 ${s.moveIn === "now" ? t("filter_now") : t("filter_sept")} · ${s.stayMonths} m</span>
+            <span>💬 ${s.languages.join(" / ")}</span>
+            <span>📍 ${escapeHtml(s.preferredZones.join(", "))}</span>
+          </div>
+          <div class="mate-seeker-actions">
+            <button type="button" class="${teamed ? "primary-button" : "secondary-button"}" data-team-mate="${s.id}">${teamed ? t("mates_btn_teamed") : t("mates_btn_team")}</button>
+            <button type="button" class="secondary-button" data-msg-mate="${s.id}">${t("mates_btn_msg")}</button>
+          </div>
+        </article>`;
+      }).join("")
+    : `<div class="compare-hint-box"><span>${en ? "No students match this filter yet. Try switching to All campuses." : "No hay perfiles con este filtro en ese campus. Prueba «Todos los campus»."}</span></div>`;
+
+  board.innerHTML = `
+    <div class="mates-toolbar">
+      <div>
+        <h2>${t("mates_title")}</h2>
+        <p>${t("mates_sub")}</p>
+      </div>
+      <div class="mates-filters-row">
+        <select class="sort-select" id="matesCampusSelect" aria-label="Filtrar campus">
+          <option value="all" ${matesCampusScope === "all" ? "selected" : ""}>${t("mates_filter_all_unis")}</option>
+          <option value="mine" ${matesCampusScope === "mine" ? "selected" : ""}>${t("mates_filter_my_uni", { uni: escapeHtml(uni.short) })}</option>
+        </select>
+        <select class="sort-select" id="matesOriginSelect" aria-label="Filtrar origen">
+          <option value="all" ${matesOriginFilter === "all" ? "selected" : ""}>${t("mates_filter_all_origin")}</option>
+          <option value="intl" ${matesOriginFilter === "intl" ? "selected" : ""}>${t("mates_filter_intl")}</option>
+          <option value="national" ${matesOriginFilter === "national" ? "selected" : ""}>${t("mates_filter_national")}</option>
+        </select>
+      </div>
+    </div>
+    ${groupBanner}
+    <div class="mates-grid">${cardsHtml}</div>`;
+
+  $("#matesCampusSelect")?.addEventListener("change", (e) => { matesCampusScope = e.target.value; renderRoommatesBoard(); });
+  $("#matesOriginSelect")?.addEventListener("change", (e) => { matesOriginFilter = e.target.value; renderRoommatesBoard(); });
+  $("#clearGroupBtn")?.addEventListener("click", () => { state.groupMateIds = []; saveState(); renderRoommatesBoard(); });
+  $("#searchForGroupBtn")?.addEventListener("click", () => {
+    const avg = Math.round(groupMembers.reduce((sum, m) => sum + m.budgetMax, 520) / (groupMembers.length + 1));
+    const tier = [420, 480, 550, 650, 800, 1000, 1200].find((v) => v >= avg) || 1200;
+    resetAllFilters();
+    $("#budget").value = String(tier);
+    const sharedCb = document.querySelector('#filters input[value="shared"]');
+    if (sharedCb) sharedCb.checked = true;
+    setView("search");
+    showToast(en ? `Showing shared flats for your group of ${groupMembers.length + 1}!` : `Mostrando pisos para tu grupo de ${groupMembers.length + 1} personas`);
+  });
+  board.querySelectorAll("[data-team-mate]").forEach((btn) => btn.addEventListener("click", () => toggleGroupMate(btn.dataset.teamMate)));
+  board.querySelectorAll("[data-msg-mate]").forEach((btn) => btn.addEventListener("click", () => openRoommateThread(btn.dataset.msgMate)));
 }
 
 /* Listing Card & Main Render */
@@ -711,9 +947,22 @@ function listingCard(listing) {
         <small>${listing.roommates} ${en ? "mates" : "comp."} · ${(listing.languages || ["ES"]).slice(0, 2).join("/")} · ${escapeHtml(listing.stayMeta.availabilityLabel)} · <span style="white-space:nowrap">${en ? "min." : "mín."} ${listing.stayMeta.minStayMonths} m</span></small>
       </div>`;
 
-  const compareBtnMarkup = currentView === "favorites"
-    ? `<button type="button" class="card-compare-toggle ${inCompare ? "selected" : ""}" data-compare-toggle="${listing.id}">${inCompare ? t("compare_added") : t("compare_add")}</button>`
-    : "";
+  let favExtrasMarkup = "";
+  if (currentView === "favorites") {
+    const meta = getFavMeta(listing.id);
+    favExtrasMarkup = `
+      <div class="fav-tracker" data-stop-card="1">
+        <select class="fav-status-select" data-fav-status="${listing.id}" aria-label="Estado de seguimiento">
+          <option value="todo" ${meta.status === "todo" ? "selected" : ""}>${t("fav_status_todo")}</option>
+          <option value="contacted" ${meta.status === "contacted" ? "selected" : ""}>${t("fav_status_contacted")}</option>
+          <option value="visit" ${meta.status === "visit" ? "selected" : ""}>${t("fav_status_visit")}</option>
+          <option value="finalist" ${meta.status === "finalist" ? "selected" : ""}>${t("fav_status_finalist")}</option>
+          <option value="discarded" ${meta.status === "discarded" ? "selected" : ""}>${t("fav_status_discarded")}</option>
+        </select>
+        <input type="text" class="fav-note-input" data-fav-note="${listing.id}" value="${escapeHtml(meta.note)}" placeholder="${escapeHtml(t("fav_note_placeholder"))}">
+      </div>
+      <button type="button" class="card-compare-toggle ${inCompare ? "selected" : ""}" data-compare-toggle="${listing.id}">${inCompare ? t("compare_added") : t("compare_add")}</button>`;
+  }
 
   return `<article class="card" data-id="${listing.id}">
     <div class="card-image" style="background-image:url('${listing.images[0]}')">
@@ -742,7 +991,7 @@ function listingCard(listing) {
         <div class="commute"><svg viewBox="0 0 24 24"><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 15V7h14v8M8 7l2-4h4l2 4"/></svg>${listing.distanceKm} km · ${listing.commute} min · ${proximityLabel(listing.proximity)}</div>
         <button type="button" class="compatibility" data-detail="${listing.id}" aria-label="Ver detalles"><span>${listing.compatibility}%</span> ${t("card_compat")}</button>
       </div>
-      ${compareBtnMarkup}
+      ${favExtrasMarkup}
     </div>
   </article>`;
 }
@@ -765,7 +1014,7 @@ function syncQuickPills() {
   const avail = $("#filterAvailability")?.value || "all";
   const stay = $("#filterStay")?.value || "all";
   const intlActive = checked.has("empadronamiento") && checked.has("englishHost") && checked.has("noGuarantor");
-  const noneActive = checked.size === 0 && maxPrice === 1200 && avail === "all" && stay === "all";
+  const noneActive = checked.size === 0 && maxPrice === 1200 && avail === "all" && stay === "all" && !mapBoundsFilter;
 
   document.querySelectorAll("[data-quick-filter]").forEach((btn) => {
     const key = btn.dataset.quickFilter;
@@ -781,6 +1030,27 @@ function syncQuickPills() {
 }
 
 function render() {
+  const isMates = currentView === "roommates";
+  $("#listingsHeading").hidden = isMates;
+  $("#quickPills").hidden = isMates;
+  $("#filters").hidden = isMates;
+  $("#roommatesBoard").hidden = !isMates;
+  grid.hidden = isMates;
+
+  $("#favoriteCount").textContent = state.favorites.length;
+  if ($("#roommatesNavCount")) $("#roommatesNavCount").textContent = SEEKING_ROOMMATES.length;
+  updateUnreadBadge();
+  updateProfileAppearance();
+
+  if (isMates) {
+    $("#comparePanel").hidden = true;
+    $("#loadMoreWrap").hidden = true;
+    $("#emptyState").hidden = true;
+    renderRoommatesBoard();
+    renderMadridMap(getAllListings());
+    return;
+  }
+
   const list = getFilteredListings();
   const ref = getActiveReferencePoint();
   const radiusKm = getSelectedKmRadius();
@@ -789,12 +1059,21 @@ function render() {
   if (currentView === "favorites") syncCompareIds(list);
   renderFavoritesComparator(list);
 
-  const cards = list.map(listingCard);
+  const visibleList = currentView === "search" ? list.slice(0, visibleCardsLimit) : list;
+  const remaining = Math.max(0, list.length - visibleList.length);
+  const cards = visibleList.map(listingCard);
   if (currentView === "search" && cards.length >= 2) {
     const insertAt = Math.min(4, cards.length);
     cards.splice(insertAt, 0, partnerAdMarkup());
   }
   grid.innerHTML = cards.join("");
+
+  const loadMoreWrap = $("#loadMoreWrap");
+  const loadMoreBtn = $("#loadMoreBtn");
+  if (loadMoreWrap && loadMoreBtn) {
+    loadMoreWrap.hidden = remaining === 0;
+    if (remaining > 0) loadMoreBtn.textContent = t("load_more", { n: remaining });
+  }
 
   if (currentView === "favorites") {
     $("#resultsTitle").textContent = t("results_fav_title");
@@ -802,7 +1081,9 @@ function render() {
     $("#emptyTitle").textContent = t("results_fav_empty_title");
     $("#emptyDesc").textContent = t("results_fav_empty_desc");
   } else {
-    const radiusLabel = radiusKm ? ` (≤ ${radiusKm} km)` : "";
+    const radiusLabel = mapBoundsFilter
+      ? (getCurrentLang() === "en" ? " (map area)" : " (zona del mapa)")
+      : radiusKm ? ` (≤ ${radiusKm} km)` : "";
     $("#resultsTitle").textContent = t("results_search_title", { ref: ref.short, radius: radiusLabel });
     const publicCount = list.filter((l) => l.public).length;
     const soloCount = list.filter((l) => l.housingType === "solo").length;
@@ -813,17 +1094,14 @@ function render() {
   }
 
   $("#emptyState").hidden = list.length !== 0;
-  $("#favoriteCount").textContent = state.favorites.length;
 
-  const extraSelects = ($("#filterAvailability")?.value !== "all" ? 1 : 0) + ($("#filterStay")?.value !== "all" ? 1 : 0);
+  const extraSelects = ($("#filterAvailability")?.value !== "all" ? 1 : 0) + ($("#filterStay")?.value !== "all" ? 1 : 0) + (mapBoundsFilter ? 1 : 0);
   const checkedCount = document.querySelectorAll("#filters input[value]:checked").length + extraSelects;
   $("#activeFilterCount").textContent = checkedCount;
   $("#activeFilterCount").hidden = checkedCount === 0;
   $("#clearFilters").hidden = checkedCount === 0;
 
   renderMadridMap(list);
-  updateUnreadBadge();
-  updateProfileAppearance();
   bindCardAndMapActions();
 }
 
@@ -833,6 +1111,30 @@ function bindCardAndMapActions() {
     const ad = PARTNER_ADS[getCurrentLang()] || PARTNER_ADS.es;
     partnerBtn.addEventListener("click", () => showToast(ad.toast));
   }
+
+  document.querySelectorAll("[data-stop-card]").forEach((el) => {
+    el.addEventListener("click", (e) => e.stopPropagation());
+  });
+
+  document.querySelectorAll("[data-fav-status]").forEach((sel) => {
+    sel.addEventListener("change", (e) => {
+      e.stopPropagation();
+      const id = Number(sel.dataset.favStatus);
+      state.favMeta[id] = { ...getFavMeta(id), status: sel.value };
+      saveState();
+      renderFavoritesComparator(getFilteredListings());
+    });
+  });
+
+  document.querySelectorAll("[data-fav-note]").forEach((inp) => {
+    inp.addEventListener("change", (e) => {
+      e.stopPropagation();
+      const id = Number(inp.dataset.favNote);
+      state.favMeta[id] = { ...getFavMeta(id), note: inp.value.trim() };
+      saveState();
+      renderFavoritesComparator(getFilteredListings());
+    });
+  });
 
   document.querySelectorAll("[data-favorite]").forEach((b) => b.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -863,13 +1165,17 @@ function bindCardAndMapActions() {
     c.addEventListener("click", () => openDetail(id));
     c.addEventListener("mouseenter", () => {
       const listing = getAllListings().find((x) => x.id === id);
+      highlightListingMarker(id);
       drawRouteToListing(listing);
     });
-    c.addEventListener("mouseleave", () => drawRouteToListing(null));
+    c.addEventListener("mouseleave", () => {
+      highlightListingMarker(null);
+      drawRouteToListing(null);
+    });
   });
 }
 
-/* Detail Modal: Gallery, Video, Transit, Neighborhood Guide, International Badges, Visit & Reviews */
+/* Detail Modal: Gallery, Video, Transit, Budget Planner, Neighborhood Guide & Share */
 function stopVideoTour() {
   clearInterval(videoTimer);
   videoPlaying = false;
@@ -923,6 +1229,52 @@ function startVideoTour(listing) {
   $("#videoPlayBtn").textContent = en ? "⏸ Pause tour" : "⏸ Pausar tour";
 }
 
+function renderBudgetPlanner(listing) {
+  const box = $("#detailBudgetPlanner");
+  if (!box) return;
+  const en = getCurrentLang() === "en";
+  const cost = getMonthlyCostInfo(listing);
+  const transitCost = Number(state.budgetPrefs?.transit || 20);
+  const foodCost = Number(state.budgetPrefs?.food || 220);
+  const totalLife = cost.totalMonthly + transitCost + foodCost;
+
+  box.innerHTML = `
+    <div class="budget-planner-head">
+      <strong>${t("budget_planner_title")}</strong>
+    </div>
+    <div class="budget-controls">
+      <select id="plannerTransitSelect" aria-label="Abono transporte">
+        <option value="20" ${transitCost === 20 ? "selected" : ""}>${t("budget_transit_youth")}</option>
+        <option value="55" ${transitCost === 55 ? "selected" : ""}>${t("budget_transit_adult")}</option>
+      </select>
+      <select id="plannerFoodSelect" aria-label="Comida mensual">
+        <option value="180" ${foodCost === 180 ? "selected" : ""}>${t("budget_food_tight")}</option>
+        <option value="220" ${foodCost === 220 ? "selected" : ""}>${t("budget_food_std")}</option>
+        <option value="290" ${foodCost === 290 ? "selected" : ""}>${t("budget_food_comfort")}</option>
+      </select>
+    </div>
+    <div class="budget-breakdown">
+      <div class="budget-row"><span>${en ? "Rent + utilities" : "Alquiler + gastos est."}</span><strong>${formatMoney(cost.totalMonthly)}</strong></div>
+      <div class="budget-row"><span>${en ? "Madrid public transit pass" : "Abono Transporte Madrid"}</span><strong>${formatMoney(transitCost)}</strong></div>
+      <div class="budget-row"><span>${en ? "Groceries & basics" : "Compra y básicos orientativos"}</span><strong>${formatMoney(foodCost)}</strong></div>
+    </div>
+    <div class="budget-total-row">
+      <span>${t("budget_total_label")}</span>
+      <span>${formatMoney(totalLife)}/${en ? "mo" : "mes"}${formatMoneySecondary(totalLife)}</span>
+    </div>`;
+
+  $("#plannerTransitSelect")?.addEventListener("change", (e) => {
+    state.budgetPrefs.transit = Number(e.target.value);
+    saveState();
+    renderBudgetPlanner(listing);
+  });
+  $("#plannerFoodSelect")?.addEventListener("change", (e) => {
+    state.budgetPrefs.food = Number(e.target.value);
+    saveState();
+    renderBudgetPlanner(listing);
+  });
+}
+
 function renderNeighborhoodGuide(listing) {
   const box = $("#detailNeighborhood");
   if (!box) return;
@@ -956,6 +1308,36 @@ function renderNeighborhoodGuide(listing) {
       <span>${t("hood_center")}: ${guide.centerMin}</span>
       <span>${t("hood_campuses")}: ${escapeHtml(guide.campuses)}</span>
     </div>`;
+}
+
+function buildSharePayload(listing) {
+  const en = getCurrentLang() === "en";
+  const ref = getActiveReferencePoint();
+  const cost = getMonthlyCostInfo(listing);
+  const tr = listing.primaryTransit;
+  const urlObj = new URL(window.location.href);
+  urlObj.searchParams.set("piso", String(listing.id));
+  urlObj.searchParams.set("uni", state.university);
+  urlObj.searchParams.set("lang", getCurrentLang());
+  urlObj.searchParams.set("cur", getCurrentCurrency());
+  const directUrl = urlObj.toString();
+
+  const summary = en
+    ? `🏠 ${listing.title} (${listing.district})\n💶 Monthly cost: ${formatMoney(cost.totalMonthly)}/mo (${listing.bills ? "all bills included" : "incl. ~€45 est. bills"}) · €0 agency commission\n📍 Commute: ${listing.distanceKm} km (${listing.commute} min) from ${ref.short} · ${tr.icon} ${tr.name} (${tr.walkMinutes} min)\n🛡️ Safety: Roomie Anti-Scam Shield (payment held 24h after move-in)${listing.empadronamiento ? " · Empadronamiento included" : ""}\n🔗 View flat: ${directUrl}`
+    : `🏠 ${listing.title} (${listing.district})\n💶 Coste real: ${formatMoney(cost.totalMonthly)}/mes (${listing.bills ? "gastos incluidos" : "con ~45 € gastos est."}) · 0 € comisión de agencia\n📍 Ubicación: a ${listing.distanceKm} km (${listing.commute} min) de ${ref.short} · ${tr.icon} ${tr.name} (${tr.walkMinutes} min)\n🛡️ Seguridad: Escudo Roomie (pago retenido 24 h tras entrar)${listing.empadronamiento ? " · Empadronamiento garantizado" : ""}\n🔗 Ver ficha: ${directUrl}`;
+
+  return { directUrl, summary };
+}
+
+function openShareModal(listingId) {
+  const listing = getAllListings().find((l) => l.id === listingId);
+  if (!listing) return;
+  const { directUrl, summary } = buildSharePayload(listing);
+  $("#sharePreviewBox").textContent = summary;
+  $("#shareWhatsappLink").href = `https://wa.me/?text=${encodeURIComponent(summary)}`;
+  $("#copyParentSummaryBtn").onclick = () => copyTextToClipboard(summary, getCurrentLang() === "en" ? "Parent summary copied!" : "Resumen para padres copiado");
+  $("#copyDirectLinkBtn").onclick = () => copyTextToClipboard(directUrl, getCurrentLang() === "en" ? "Direct link copied!" : "Enlace directo copiado");
+  $("#shareBackdrop").hidden = false;
 }
 
 function openDetail(id) {
@@ -1024,6 +1406,7 @@ function openDetail(id) {
     <div><strong>${en ? "Upfront move-in" : "Desembolso entrada"}</strong><span>${formatMoney(moveInTotal)} (${en ? "1st mo + deposit · €0 agency" : "1er mes + fianza · 0€ agencia"})</span></div>
     <div><strong>${en ? "Booking fee" : "Comisión reserva"}</strong><span>${escapeHtml(fee.label)}</span></div>`;
 
+  renderBudgetPlanner(listing);
   renderNeighborhoodGuide(listing);
 
   $("#detailAmenities").innerHTML = `<div class="amenities">
@@ -1111,9 +1494,7 @@ function openVisitModal(listingId) {
     </div>
     <p class="reserve-shield">✓ ${en ? "Live video tours let you inspect the real flat before paying." : "Con la videollamada compruebas el piso real antes de reservar desde otra ciudad o país."}</p>`;
   const dateInput = $("#visitForm").date;
-  if (!dateInput.value) {
-    dateInput.value = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
-  }
+  if (!dateInput.value) dateInput.value = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
   $("#visitBackdrop").hidden = false;
 }
 
@@ -1157,7 +1538,7 @@ function openInbox() {
   const entries = Object.entries(state.threads);
   $("#chatInbox").innerHTML = entries.map(([id, th]) => {
     const last = th.messages[th.messages.length - 1] || { text: "...", time: "" };
-    return `<button type="button" class="inbox-item" data-thread-id="${id}">
+    return `<button type="button" class="inbox-item" data-thread-id="${escapeHtml(id)}">
       <span class="mini-avatar">${escapeHtml(th.host.initials)}</span>
       <div class="inbox-meta">
         <div class="inbox-top"><strong>${escapeHtml(th.host.name)}</strong><small>${escapeHtml(th.host.response)}</small></div>
@@ -1169,17 +1550,19 @@ function openInbox() {
   }).join("");
 
   document.querySelectorAll("[data-thread-id]").forEach((btn) => btn.addEventListener("click", () => {
-    openThread(Number(btn.dataset.threadId));
+    const rawId = btn.dataset.threadId;
+    openThread(rawId.startsWith("rm_") ? rawId : Number(rawId));
   }));
 
   $("#chatBackdrop").hidden = false;
 }
 
-function openThread(listingId) {
-  const listing = getAllListings().find((l) => l.id === listingId);
-  if (!state.threads[listingId] && listing) {
-    state.threads[listingId] = {
-      listingId,
+function openThread(threadKey) {
+  const isMate = typeof threadKey === "string" && threadKey.startsWith("rm_");
+  const listing = isMate ? null : getAllListings().find((l) => l.id === threadKey);
+  if (!state.threads[threadKey] && listing) {
+    state.threads[threadKey] = {
+      listingId: threadKey,
       host: listing.host,
       listingTitle: listing.title,
       unread: 0,
@@ -1194,10 +1577,10 @@ function openThread(listingId) {
       ]
     };
   }
-  const thread = state.threads[listingId];
+  const thread = state.threads[threadKey];
   if (!thread) return;
 
-  activeThreadId = listingId;
+  activeThreadId = threadKey;
   thread.unread = 0;
   saveState();
   updateUnreadBadge();
@@ -1211,17 +1594,21 @@ function openThread(listingId) {
   const dotClass = thread.host.online ? "" : "away";
   $("#chatSubtitle").innerHTML = `<i class="${dotClass}"></i> ${escapeHtml(thread.host.status)} · ${escapeHtml(thread.host.response)}`;
 
-  $("#chatContextBar").innerHTML = `
-    <span><strong>${escapeHtml(thread.listingTitle)}</strong></span>
-    <div class="chat-context-actions">
-      <button type="button" class="text-link-btn" id="scheduleFromChat">${t("chat_schedule_btn")}</button>
-      <button type="button" class="text-link-btn" id="openFromChat">${t("btn_view_detail")}</button>
-    </div>`;
-  $("#scheduleFromChat").addEventListener("click", () => openVisitModal(listingId));
-  $("#openFromChat").addEventListener("click", () => {
-    closeModal($("#chatBackdrop"));
-    openDetail(listingId);
-  });
+  if (thread.isRoommateThread) {
+    $("#chatContextBar").innerHTML = `<span><strong>${escapeHtml(thread.listingTitle)}</strong></span>`;
+  } else {
+    $("#chatContextBar").innerHTML = `
+      <span><strong>${escapeHtml(thread.listingTitle)}</strong></span>
+      <div class="chat-context-actions">
+        <button type="button" class="text-link-btn" id="scheduleFromChat">${t("chat_schedule_btn")}</button>
+        <button type="button" class="text-link-btn" id="openFromChat">${t("btn_view_detail")}</button>
+      </div>`;
+    $("#scheduleFromChat").addEventListener("click", () => openVisitModal(threadKey));
+    $("#openFromChat").addEventListener("click", () => {
+      closeModal($("#chatBackdrop"));
+      openDetail(threadKey);
+    });
+  }
 
   renderThreadMessages(thread);
   $("#chatBackdrop").hidden = false;
@@ -1233,7 +1620,7 @@ function renderThreadMessages(thread) {
   container.innerHTML = thread.messages.map((m, idx) => {
     const key = `${thread.listingId}:${idx}`;
     const isTranslated = translatedMessages.has(key);
-    const looksEnglish = /\b(hi|hello|yes|available|video tour|bills|deposit|flat|roommates)\b/i.test(m.text) && !/[¡¿áéíóúñ]/i.test(m.text);
+    const looksEnglish = /\b(hi|hello|yes|available|video tour|bills|deposit|flat|roommates|team up)\b/i.test(m.text) && !/[¡¿áéíóúñ]/i.test(m.text);
     const transLang = looksEnglish ? "es" : "en";
     const btnText = isTranslated
       ? (getCurrentLang() === "en" ? "Hide translation" : "Ocultar traducción")
@@ -1245,7 +1632,7 @@ function renderThreadMessages(thread) {
       <div class="message-wrap ${m.sender}">
         <div class="message ${m.sender}">${escapeHtml(m.text)}</div>
         ${translationHtml}
-        <button type="button" class="msg-translate-btn" data-translate-msg="${key}">${btnText}</button>
+        <button type="button" class="msg-translate-btn" data-translate-msg="${escapeHtml(key)}">${btnText}</button>
       </div>
       <span class="chat-time">${escapeHtml(m.time)}</span>`;
   }).join("");
@@ -1262,7 +1649,7 @@ function renderThreadMessages(thread) {
 function sendChatMessage(text) {
   if (!activeThreadId || !text.trim()) return;
   const thread = state.threads[activeThreadId];
-  const listing = getAllListings().find((l) => l.id === activeThreadId);
+  const listing = thread.isRoommateThread ? null : getAllListings().find((l) => l.id === activeThreadId);
   const now = new Date();
   const timeStr = `${getCurrentLang() === "en" ? "Today" : "Hoy"}, ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 
@@ -1279,38 +1666,42 @@ function sendChatMessage(text) {
   setTimeout(() => {
     typingEl.remove();
     const lower = text.toLowerCase();
-    const replyEn = getCurrentLang() === "en" && listing?.englishHost;
-    let reply = replyEn
-      ? "Sounds great! We can do a live video tour or an in-person visit this week."
-      : "¡Perfecto! Podemos agendar una visita presencial o hacer videollamada en directo esta semana.";
+    const replyEn = getCurrentLang() === "en" && (thread.isRoommateThread || listing?.englishHost);
+    let reply = thread.isRoommateThread
+      ? (replyEn
+        ? "Sounds awesome! Let's check 2–3 flats together in Favoritos and compare prices."
+        : "¡Me encanta el plan! Guardemos 2 o 3 pisos en Favoritos para compararlos juntos.")
+      : (replyEn
+        ? "Sounds great! We can do a live video tour or an in-person visit this week."
+        : "¡Perfecto! Podemos agendar una visita presencial o hacer videollamada en directo esta semana.");
 
-    if (lower.includes("visita") || lower.includes("videollamada") || lower.includes("video tour") || lower.includes("schedule")) {
-      reply = replyEn
-        ? "Confirmed! I've noted your preferred time slot and will send the video call link right here in Roomie."
-        : "¡Genial, queda anotado! Te confirmo la franja horaria y te paso el enlace de videollamada por este chat.";
-    } else if (lower.includes("empadron") || lower.includes("visado") || lower.includes("visa") || lower.includes("biling")) {
-      reply = listing?.empadronamiento
-        ? (replyEn
-          ? "Yes! Empadronamiento is 100% included and we provide a signed ES/EN contract valid for TIE/student visa."
-          : "¡Sí! El empadronamiento está garantizado y firmamos contrato legal (bilingüe ES/EN) válido para NIE/TIE.")
-        : "Este anuncio es de estancia corta sin empadronamiento, pero te envío contrato legal completo.";
-    } else if (lower.includes("disponible") || lower.includes("available") || lower.includes("libre")) {
-      reply = replyEn
-        ? `Yes, it's still available (${listing ? listing.stayMeta.availabilityLabel : "now"}). Would you like to book a video tour?`
-        : `Sí, sigue disponible (${listing ? listing.stayMeta.availabilityLabel.toLowerCase() : "disponible ya"}). ¿Quieres agendar videollamada o visita?`;
-    } else if (lower.includes("gasto") || lower.includes("bill") || lower.includes("fianza")) {
-      reply = listing && listing.bills
-        ? (replyEn
-          ? `Water, electricity and 1Gb fiber are all included in the ${formatMoney(listing.price)}/mo rent with €0 agency fee.`
-          : `Agua, luz y fibra 1Gb están incluidos en los ${formatMoney(listing.price)}/mes, con contrato legal sin comisión de agencia.`)
-        : `El alquiler es de ${listing ? formatMoney(listing.price) : ""}/mes y los gastos son aprox. 45 €/mes. Todo por contrato.`;
+    if (!thread.isRoommateThread) {
+      if (lower.includes("visita") || lower.includes("videollamada") || lower.includes("video tour") || lower.includes("schedule")) {
+        reply = replyEn
+          ? "Confirmed! I've noted your preferred time slot and will send the video call link right here in Roomie."
+          : "¡Genial, queda anotado! Te confirmo la franja horaria y te paso el enlace de videollamada por este chat.";
+      } else if (lower.includes("empadron") || lower.includes("visado") || lower.includes("visa") || lower.includes("biling")) {
+        reply = listing?.empadronamiento
+          ? (replyEn
+            ? "Yes! Empadronamiento is 100% included and we provide a signed ES/EN contract valid for TIE/student visa."
+            : "¡Sí! El empadronamiento está garantizado y firmamos contrato legal (bilingüe ES/EN) válido para NIE/TIE.")
+          : "Este anuncio es de estancia corta sin empadronamiento, pero te envío contrato legal completo.";
+      } else if (lower.includes("disponible") || lower.includes("available") || lower.includes("libre")) {
+        reply = replyEn
+          ? `Yes, it's still available (${listing ? listing.stayMeta.availabilityLabel : "now"}). Would you like to book a video tour?`
+          : `Sí, sigue disponible (${listing ? listing.stayMeta.availabilityLabel.toLowerCase() : "disponible ya"}). ¿Quieres agendar videollamada o visita?`;
+      } else if (lower.includes("gasto") || lower.includes("bill") || lower.includes("fianza")) {
+        reply = listing && listing.bills
+          ? (replyEn
+            ? `Water, electricity and 1Gb fiber are all included in the ${formatMoney(listing.price)}/mo rent with €0 agency fee.`
+            : `Agua, luz y fibra 1Gb están incluidos en los ${formatMoney(listing.price)}/mes, con contrato legal sin comisión de agencia.`)
+          : `El alquiler es de ${listing ? formatMoney(listing.price) : ""}/mes y los gastos son aprox. 45 €/mes. Todo por contrato.`;
+      }
     }
     thread.messages.push({ sender: "received", text: reply, time: getCurrentLang() === "en" ? "Just now" : "Justo ahora" });
     saveState();
-    if (activeThreadId === thread.listingId && !$("#chatBackdrop").hidden) {
-      renderThreadMessages(thread);
-    }
-  }, 800);
+    if (activeThreadId === thread.listingId && !$("#chatBackdrop").hidden) renderThreadMessages(thread);
+  }, 750);
 }
 
 /* Profile, University Verification & Rich Habits */
@@ -1329,7 +1720,11 @@ const UNIVERSITY_DOMAINS = {
   "nebrija.es": "Nebrija",
   "ceu.es": "CEU San Pablo",
   "uax.es": "UAX",
-  "myuax.com": "UAX"
+  "myuax.com": "UAX",
+  "universidadeuropea.es": "Univ. Europea",
+  "ufv.es": "UFV",
+  "esic.edu": "ESIC",
+  "ucjc.edu": "UCJC"
 };
 
 function detectInstitutionFromEmail(email) {
@@ -1434,14 +1829,12 @@ function renderHostPanel() {
       </div>
       <button type="button" id="toggleHostPlanBtn">${isPro ? (en ? "Switch to Standard" : "Cambiar a Estándar") : (en ? "Activate Host Pro" : "Activar Host Pro")}</button>
     </div>
-
     <div class="host-kpi-grid">
       <div class="host-kpi-card"><small>${en ? "Total views" : "Visitas totales"}</small><strong>${totalViews}</strong></div>
       <div class="host-kpi-card"><small>${en ? "Favorites" : "Guardados"}</small><strong>${totalFavs}</strong></div>
       <div class="host-kpi-card"><small>${en ? "Chats" : "Conversaciones"}</small><strong>${totalMsgs}</strong></div>
       <div class="host-kpi-card"><small>${en ? "Video / Visits" : "Visitas agend."}</small><strong>${totalVisits}</strong></div>
     </div>
-
     <div>
       <div class="section-subhead" style="margin-bottom:8px">
         <h3>${isDemo ? (en ? "Managed listings (demo preview)" : "Tus anuncios (vista demo)") : (en ? "Your published listings" : "Tus anuncios publicados")}</h3>
@@ -1469,10 +1862,7 @@ function renderHostPanel() {
     renderHostPanel();
     showToast(state.hostSubscription === "pro" ? "Host Pro activado (19 €/mes · 0% comisión)" : "Plan cambiado a Estándar");
   });
-  $("#hostQuickPublish")?.addEventListener("click", () => {
-    closeModal($("#hostPanelBackdrop"));
-    openPublishModal();
-  });
+  $("#hostQuickPublish")?.addEventListener("click", () => { closeModal($("#hostPanelBackdrop")); openPublishModal(); });
   body.querySelectorAll("[data-host-open]").forEach((btn) => btn.addEventListener("click", () => {
     closeModal($("#hostPanelBackdrop"));
     openDetail(Number(btn.dataset.hostOpen));
@@ -1486,9 +1876,7 @@ function openHostPanel() {
 
 /* Arrival Modal Tabs & Madrid Relocation Checklist */
 function switchArrivalTab(tab) {
-  document.querySelectorAll("[data-arrival-tab]").forEach((b) => {
-    b.classList.toggle("active", b.dataset.arrivalTab === tab);
-  });
+  document.querySelectorAll("[data-arrival-tab]").forEach((b) => b.classList.toggle("active", b.dataset.arrivalTab === tab));
   $("#arrivalTabSearch").hidden = tab !== "search";
   $("#arrivalTabChecklist").hidden = tab !== "checklist";
   if (tab === "checklist") renderMadridChecklist();
@@ -1526,7 +1914,7 @@ function renderMadridChecklist() {
   }));
 }
 
-/* AI Assistant (Bilingual + International-Ready) */
+/* AI Assistant */
 function appendAiMessage(html, isUser = false, actionIds = [], extraButtons = []) {
   const box = $("#aiMessages");
   const msg = document.createElement("div");
@@ -1560,54 +1948,26 @@ function appendAiMessage(html, isUser = false, actionIds = [], extraButtons = []
 }
 
 function applyQuickFilter(key) {
+  visibleCardsLimit = 24;
   const filterChecks = [...document.querySelectorAll("#filters input[value]")];
-  if (key === "all") {
-    resetAllFilters();
-    return;
-  }
-  if (key === "budget480") {
-    $("#budget").value = Number($("#budget").value) <= 480 ? "1200" : "480";
-    setView("search");
-    return;
-  }
-  if (key === "avail-now") {
-    const sel = $("#filterAvailability");
-    if (sel) sel.value = sel.value === "now" ? "all" : "now";
-    setView("search");
-    return;
-  }
-  if (key === "stay-semester") {
-    const sel = $("#filterStay");
-    if (sel) sel.value = sel.value === "semester" ? "all" : "semester";
-    setView("search");
-    return;
-  }
+  if (key === "all") { resetAllFilters(); return; }
+  if (key === "budget480") { $("#budget").value = Number($("#budget").value) <= 480 ? "1200" : "480"; setView("search"); return; }
+  if (key === "avail-now") { const sel = $("#filterAvailability"); if (sel) sel.value = sel.value === "now" ? "all" : "now"; setView("search"); return; }
+  if (key === "stay-semester") { const sel = $("#filterStay"); if (sel) sel.value = sel.value === "semester" ? "all" : "semester"; setView("search"); return; }
   if (key === "intl-ready") {
     const keys = ["empadronamiento", "englishHost", "noGuarantor"];
     const allChecked = keys.every((k) => filterChecks.find((i) => i.value === k)?.checked);
-    keys.forEach((k) => {
-      const el = filterChecks.find((i) => i.value === k);
-      if (el) el.checked = !allChecked;
-    });
+    keys.forEach((k) => { const el = filterChecks.find((i) => i.value === k); if (el) el.checked = !allChecked; });
     setView("search");
     return;
   }
   const target = filterChecks.find((i) => i.value === key);
   if (!target) return;
   target.checked = !target.checked;
-  if (key === "shared" && target.checked) {
-    const solo = filterChecks.find((i) => i.value === "solo");
-    if (solo) solo.checked = false;
-  } else if (key === "solo" && target.checked) {
-    const shared = filterChecks.find((i) => i.value === "shared");
-    if (shared) shared.checked = false;
-  } else if (key === "public" && target.checked) {
-    const priv = filterChecks.find((i) => i.value === "private");
-    if (priv) priv.checked = false;
-  } else if (key === "private" && target.checked) {
-    const pub = filterChecks.find((i) => i.value === "public");
-    if (pub) pub.checked = false;
-  }
+  if (key === "shared" && target.checked) { const solo = filterChecks.find((i) => i.value === "solo"); if (solo) solo.checked = false; }
+  else if (key === "solo" && target.checked) { const shared = filterChecks.find((i) => i.value === "shared"); if (shared) shared.checked = false; }
+  else if (key === "public" && target.checked) { const priv = filterChecks.find((i) => i.value === "private"); if (priv) priv.checked = false; }
+  else if (key === "private" && target.checked) { const pub = filterChecks.find((i) => i.value === "public"); if (pub) pub.checked = false; }
   setView("search");
 }
 
@@ -1615,17 +1975,29 @@ function handleAiQuery(query) {
   const q = query.toLowerCase();
   const uni = getSelectedUniversity();
   const all = getAllListings();
-  const en = getCurrentLang() === "en" || q.includes("english") || q.includes("abroad") || q.includes("foreign");
+  const en = getCurrentLang() === "en" || q.includes("english") || q.includes("abroad") || q.includes("roommate");
 
   appendAiMessage(escapeHtml(query), true);
 
-  if (q.includes("extranjer") || q.includes("internac") || q.includes("abroad") || q.includes("foreign") || q.includes("empadron") || q.includes("visa") || q.includes("nie") || q.includes("ingl") || q.includes("english") || q.includes("aval")) {
+  if (q.includes("compañero") || q.includes("grupo") || q.includes("gente") || q.includes("roommate")) {
+    appendAiMessage(
+      en
+        ? `We have <b>${SEEKING_ROOMMATES.length} verified students</b> looking to team up and rent together across Madrid campuses!`
+        : `Tenemos <b>${SEEKING_ROOMMATES.length} estudiantes verificados</b> buscando compañeros para formar grupo y alquilar piso juntos en Madrid.`,
+      false,
+      [],
+      [{ label: en ? "Open Roommates tab" : "Abrir pestaña Compañeros", onClick: () => { setView("roommates"); toggleAi(false); } }]
+    );
+    return;
+  }
+
+  if (q.includes("extranjer") || q.includes("internac") || q.includes("abroad") || q.includes("foreign") || q.includes("empadron") || q.includes("visa") || q.includes("nie") || q.includes("ingl") || q.includes("english")) {
     const intl = all.filter((l) => l.internationalReady).sort((a, b) => a.commute - b.commute);
     const top = intl[0] || all[0];
     appendAiMessage(
       en
-        ? `We have <b>${intl.length} International-Ready listings</b> with <b>empadronamiento, English-speaking hosts, and no Spanish guarantor needed</b>. Closest to ${uni.short}: <b>${escapeHtml(top.title)}</b> (${formatMoney(top.price)}/mo, ${top.primaryTransit.icon} ${top.primaryTransit.name} ${top.primaryTransit.walkMinutes} min).`
-        : `Tenemos <b>${intl.length} pisos International-Ready</b> con <b>empadronamiento, host que habla inglés y sin aval bancario español</b>. El más cercano a ${uni.short} es <b>${escapeHtml(top.title)}</b> (${formatMoney(top.price)}/mes).`,
+        ? `Found <b>${intl.length} International-Ready flats</b> with empadronamiento, English-speaking hosts & no Spanish guarantor. Closest to ${uni.short}: <b>${escapeHtml(top.title)}</b> (${formatMoney(top.price)}/mo).`
+        : `Tenemos <b>${intl.length} pisos International-Ready</b> con empadronamiento, host que habla inglés y sin aval español. El más cercano a ${uni.short} es <b>${escapeHtml(top.title)}</b> (${formatMoney(top.price)}/mes).`,
       false,
       intl.slice(0, 2).map((x) => x.id),
       [
@@ -1636,12 +2008,12 @@ function handleAiQuery(query) {
     return;
   }
 
-  if (q.includes("erasmus") || q.includes("cuatrimestre") || q.includes("semestre") || q.includes("semester") || q.includes("4-5") || q.includes("4 meses")) {
+  if (q.includes("erasmus") || q.includes("cuatrimestre") || q.includes("semestre") || q.includes("semester") || q.includes("4-5")) {
     const erasmusList = all.filter((l) => l.stayMeta.acceptsSemester).sort((a, b) => a.commute - b.commute);
     appendAiMessage(
       en
-        ? `Found <b>${erasmusList.length} Erasmus / semester flats (≤ 5 months)</b>. Top pick near ${uni.short}: <b>${escapeHtml(erasmusList[0].title)}</b> (${formatMoney(erasmusList[0].price)}/mo).`
-        : `Encontré <b>${erasmusList.length} pisos aptos para Erasmus / cuatrimestre (≤ 5 meses)</b>. Destaca <b>${escapeHtml(erasmusList[0].title)}</b> (${formatMoney(erasmusList[0].price)}/mes · ${erasmusList[0].primaryTransit.icon} ${erasmusList[0].primaryTransit.name} a ${erasmusList[0].primaryTransit.walkMinutes} min).`,
+        ? `Found <b>${erasmusList.length} Erasmus / semester flats (≤ 5 months)</b>. Closest to ${uni.short}: <b>${escapeHtml(erasmusList[0].title)}</b> (${formatMoney(erasmusList[0].price)}/mo).`
+        : `Encontré <b>${erasmusList.length} pisos aptos para Erasmus / cuatrimestre (≤ 5 meses)</b>. Destaca <b>${escapeHtml(erasmusList[0].title)}</b> (${formatMoney(erasmusList[0].price)}/mes).`,
       false,
       erasmusList.slice(0, 2).map((x) => x.id),
       [{ label: en ? "Filter Erasmus (≤ 5 mo)" : "Filtrar Erasmus (≤ 5 m)", onClick: () => { resetAllFilters(); $("#filterStay").value = "semester"; setView("search"); } }]
@@ -1649,24 +2021,27 @@ function handleAiQuery(query) {
     return;
   }
 
-  if (q.includes("cercan") || q.includes("renfe") || q.includes("tren") || q.includes("train")) {
-    const nearRail = [...all].sort((a, b) => a.nearestCercanias.distanceKm - b.nearestCercanias.distanceKm).slice(0, 2);
+  if (q.includes("chalet") || q.includes("jardin") || q.includes("jardín") || q.includes("periferia") || q.includes("villa")) {
+    const chalets = all.filter((l) => /chalet|jardín/i.test(`${l.title} ${l.specs?.floor || ""} ${l.description}`)).sort((a, b) => a.price - b.price);
+    const sample = chalets.slice(0, 2);
     appendAiMessage(
-      `Puedes activar la red de <b>Cercanías Renfe (C-1 a C-10)</b> en el mapa para Getafe, Leganés, Móstoles, UAM Cantoblanco y Alcalá. Destaca <b>${escapeHtml(nearRail[0].title)}</b> (🚆 ${nearRail[0].nearestCercanias.name} · ${nearRail[0].nearestCercanias.walkMinutes} min).`,
+      en
+        ? `We have <b>${chalets.length} shared chalets & garden villas</b> in Madrid's outer ring (Rivas, Arganda, Tres Cantos, Valdemoro, Boadilla, Colmenar…). Best value: <b>${escapeHtml(sample[0].title)}</b> at ${formatMoney(sample[0].price)}/mo.`
+        : `Tenemos <b>${chalets.length} chalets con jardín/piscina</b> repartidos por la periferia de Madrid (Rivas, Arganda, Tres Cantos, Valdemoro, Boadilla, Colmenar…). Destaca <b>${escapeHtml(sample[0].title)}</b> por ${formatMoney(sample[0].price)}/mes.`,
       false,
-      nearRail.map((x) => x.id),
-      [{ label: "Activar capa Cercanías", onClick: () => toggleCercaniasLayer(true) }]
-    );
-    return;
-  }
-
-  if (q.includes("metro")) {
-    const nearM = [...all].sort((a, b) => a.nearestMetro.distanceKm - b.nearestMetro.distanceKm).slice(0, 2);
-    appendAiMessage(
-      `Los pisos más pegados a una boca de Metro son <b>${escapeHtml(nearM[0].title)}</b> (🚇 ${nearM[0].nearestMetro.name} a ${nearM[0].nearestMetro.walkMinutes} min) y <b>${escapeHtml(nearM[1].title)}</b>.`,
-      false,
-      nearM.map((x) => x.id),
-      [{ label: "Mostrar Metro L1–L11", onClick: () => toggleMetroLayer(true) }]
+      sample.map((s) => s.id),
+      [{
+        label: en ? "Show ≤ 30 km from Sol" : "Ver radio 30 km desde Sol",
+        onClick: () => {
+          resetAllFilters();
+          state.referencePoint = { mode: "preset", presetId: "sol", label: REFERENCE_PRESETS.sol.label, short: REFERENCE_PRESETS.sol.short, latlng: null };
+          $("#proximity").value = "30km";
+          $("#sortBy").value = "price-asc";
+          saveState();
+          setView("search");
+          fitMapToCurrentFilter();
+        }
+      }]
     );
     return;
   }
@@ -1684,21 +2059,13 @@ function handleAiQuery(query) {
     return;
   }
 
-  if (q.includes("compatib") || q.includes("match") || q.includes("compañero")) {
-    const best = [...all].sort((a, b) => b.compatibility - a.compatibility).slice(0, 2);
-    appendAiMessage(
-      `Tu mejor match según tus hábitos e idiomas es <b>${escapeHtml(best[0].title)}</b> con un <b>${best[0].compatibility}%</b> (${formatMoney(best[0].price)}/mes · ${best[0].commute} min a ${uni.short}).`,
-      false,
-      best.map((b) => b.id)
-    );
-    return;
-  }
-
   if (q.includes("barato") || q.includes("econ") || q.includes("dinero") || q.includes("cheap") || q.includes("budget") || q.includes("gasto")) {
     const pool = q.includes("gasto") || q.includes("bill") ? all.filter((l) => l.bills) : all;
     const cheap = [...(pool.length ? pool : all)].sort((a, b) => getMonthlyCostInfo(a).totalMonthly - getMonthlyCostInfo(b).totalMonthly).slice(0, 2);
     appendAiMessage(
-      `La opción más ajustada de coste real mensual es <b>${escapeHtml(cheap[0].title)}</b>: <b>${formatMoney(cheap[0].price)}/mes</b> (${getMonthlyCostInfo(cheap[0]).summaryLabel}).`,
+      en
+        ? `Lowest real monthly cost: <b>${escapeHtml(cheap[0].title)}</b> at <b>${formatMoney(cheap[0].price)}/mo</b> (${getMonthlyCostInfo(cheap[0]).summaryLabel}).`
+        : `La opción más económica en coste real mensual es <b>${escapeHtml(cheap[0].title)}</b>: <b>${formatMoney(cheap[0].price)}/mes</b> (${getMonthlyCostInfo(cheap[0]).summaryLabel}).`,
       false,
       cheap.map((c) => c.id),
       [{ label: `≤ ${formatMoney(480)}/mes`, onClick: () => { resetAllFilters(); $("#budget").value = "480"; setView("search"); } }]
@@ -1708,7 +2075,7 @@ function handleAiQuery(query) {
 
   const near = [...all].sort((a, b) => a.commute - b.commute).slice(0, 2);
   appendAiMessage(
-    `Para <b>${uni.short}</b> (de ${all.length} pisos disponibles), destacan por cercanía <b>${escapeHtml(near[0].title)}</b> (${near[0].commute} min · ${formatMoney(near[0].price)}) y <b>${escapeHtml(near[1].title)}</b> (${near[1].commute} min · ${formatMoney(near[1].price)}).`,
+    `Para <b>${uni.short}</b> (entre ${all.length} pisos en Madrid), destacan por cercanía <b>${escapeHtml(near[0].title)}</b> (${near[0].commute} min · ${formatMoney(near[0].price)}) y <b>${escapeHtml(near[1].title)}</b> (${near[1].commute} min · ${formatMoney(near[1].price)}).`,
     false,
     near.map((n) => n.id)
   );
@@ -1729,11 +2096,9 @@ function showToast(message) {
 }
 
 function setView(view) {
-  if (view === "messages") {
-    openInbox();
-    return;
-  }
+  if (view === "messages") { openInbox(); return; }
   currentView = view;
+  if (view === "search") visibleCardsLimit = 24;
   document.querySelectorAll(".nav-item, .dock-btn[data-view]").forEach((n) => {
     n.classList.toggle("active", n.dataset.view === view);
   });
@@ -1741,6 +2106,9 @@ function setView(view) {
 }
 
 function resetAllFilters() {
+  visibleCardsLimit = 24;
+  mapBoundsFilter = null;
+  syncMapAreaButtons(false);
   $("#proximity").value = "all";
   $("#budget").value = "1200";
   if ($("#filterAvailability")) $("#filterAvailability").value = "all";
@@ -1750,7 +2118,7 @@ function resetAllFilters() {
   fitMapToCurrentFilter();
 }
 
-/* Real Local Photo Upload in Publish Modal */
+/* Local Photo Upload in Publish Modal */
 const MAX_PUBLISH_PHOTOS = 6;
 
 function compressImageFile(file) {
@@ -1770,9 +2138,7 @@ function compressImageFile(file) {
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           resolve(canvas.toDataURL("image/jpeg", 0.78));
-        } catch {
-          resolve(dataUrl);
-        }
+        } catch { resolve(dataUrl); }
       };
       img.onerror = () => resolve(dataUrl);
       img.src = dataUrl;
@@ -1788,7 +2154,7 @@ function renderPublishPhotoPreviews() {
   if (!gridEl) return;
   gridEl.hidden = uploadedPublishPhotos.length === 0;
   gridEl.innerHTML = uploadedPublishPhotos.map((src, idx) => `
-    <div class="photo-preview-item" style="background-image:url('${src}')" data-photo-cover="${idx}" title="${idx === 0 ? "Foto de portada" : "Haz clic para poner como portada"}">
+    <div class="photo-preview-item" style="background-image:url('${src}')" data-photo-cover="${idx}">
       ${idx === 0 ? '<span class="photo-cover-tag">Portada</span>' : ""}
       <button type="button" class="photo-remove-btn" data-photo-remove="${idx}" aria-label="Quitar foto">×</button>
     </div>
@@ -1799,7 +2165,6 @@ function renderPublishPhotoPreviews() {
     uploadedPublishPhotos.splice(Number(btn.dataset.photoRemove), 1);
     renderPublishPhotoPreviews();
   }));
-
   gridEl.querySelectorAll("[data-photo-cover]").forEach((tile) => tile.addEventListener("click", () => {
     const idx = Number(tile.dataset.photoCover);
     if (idx <= 0) return;
@@ -1812,38 +2177,40 @@ function renderPublishPhotoPreviews() {
 
 async function handlePublishFiles(fileList) {
   const files = [...(fileList || [])].filter((f) => f.type && f.type.startsWith("image/"));
-  if (!files.length) {
-    showToast("Selecciona archivos de imagen (JPG, PNG o WebP)");
-    return;
-  }
+  if (!files.length) { showToast("Selecciona archivos de imagen (JPG, PNG o WebP)"); return; }
   const remaining = MAX_PUBLISH_PHOTOS - uploadedPublishPhotos.length;
-  if (remaining <= 0) {
-    showToast(`Máximo ${MAX_PUBLISH_PHOTOS} fotos por anuncio`);
-    return;
-  }
+  if (remaining <= 0) { showToast(`Máximo ${MAX_PUBLISH_PHOTOS} fotos por anuncio`); return; }
   let added = 0;
   for (const file of files.slice(0, remaining)) {
-    try {
-      uploadedPublishPhotos.push(await compressImageFile(file));
-      added += 1;
-    } catch {
-      try {
-        uploadedPublishPhotos.push(URL.createObjectURL(file));
-        added += 1;
-      } catch {}
-    }
+    try { uploadedPublishPhotos.push(await compressImageFile(file)); added += 1; }
+    catch { try { uploadedPublishPhotos.push(URL.createObjectURL(file)); added += 1; } catch {} }
   }
   renderPublishPhotoPreviews();
   if (added > 0) showToast(added === 1 ? "1 foto añadida al anuncio" : `${added} fotos añadidas al anuncio`);
 }
 
+/* URL Deep-Link State (?piso=1&uni=uax_chamberi&lang=en&cur=USD) */
+function applyUrlParamsOnLoad() {
+  const params = new URLSearchParams(window.location.search);
+  const langParam = params.get("lang");
+  const curParam = params.get("cur");
+  const uniParam = params.get("uni");
+  const pisoParam = Number(params.get("piso"));
+  if (langParam === "es" || langParam === "en") state.lang = langParam;
+  if (curParam && CURRENCY_CONFIG[curParam]) state.currency = curParam;
+  if (uniParam && UNIVERSITIES.some((u) => u.id === uniParam)) state.university = uniParam;
+  return Number.isFinite(pisoParam) && pisoParam > 0 ? pisoParam : null;
+}
+
 /* Initialization */
+const initialPisoId = applyUrlParamsOnLoad();
 populateUniversities();
 applyLocaleUI();
 initMadridMap();
 syncProfileForm();
 render();
 fitMapToCurrentFilter();
+if (initialPisoId) openDetail(initialPisoId);
 
 /* Event Listeners */
 document.querySelectorAll("[data-lang]").forEach((btn) => btn.addEventListener("click", () => setLanguage(btn.dataset.lang)));
@@ -1852,14 +2219,28 @@ $("#hostPanelButton")?.addEventListener("click", openHostPanel);
 $("#closeHostPanel")?.addEventListener("click", () => closeModal($("#hostPanelBackdrop")));
 $("#hostPanelBackdrop")?.addEventListener("click", (e) => { if (e.target === e.currentTarget) closeModal($("#hostPanelBackdrop")); });
 
+$("#searchMapAreaBtn")?.addEventListener("click", applyCurrentMapBoundsFilter);
+$("#clearMapBoundsBtn")?.addEventListener("click", clearMapBoundsFilter);
+$("#loadMoreBtn")?.addEventListener("click", () => { visibleCardsLimit += 24; render(); });
+
+$("#mobileMapToggle")?.addEventListener("click", () => {
+  mobileMapMode = !mobileMapMode;
+  $("#mainContent")?.classList.toggle("mobile-map-mode", mobileMapMode);
+  $("#mobileMapToggle").textContent = mobileMapMode ? t("mobile_show_list") : t("mobile_show_map");
+  if (mobileMapMode && madridMap) setTimeout(() => madridMap.invalidateSize(), 150);
+});
+
 $("#brandHome").addEventListener("click", (e) => { e.preventDefault(); setView("search"); });
-$("#searchButton").addEventListener("click", () => { setView("search"); fitMapToCurrentFilter(); });
-$("#proximity").addEventListener("change", () => { setView("search"); fitMapToCurrentFilter(); });
-$("#budget").addEventListener("change", () => setView("search"));
-$("#sortBy").addEventListener("change", render);
+$("#searchButton").addEventListener("click", () => { visibleCardsLimit = 24; setView("search"); fitMapToCurrentFilter(); });
+$("#proximity").addEventListener("change", () => { visibleCardsLimit = 24; mapBoundsFilter = null; syncMapAreaButtons(false); setView("search"); fitMapToCurrentFilter(); });
+$("#budget").addEventListener("change", () => { visibleCardsLimit = 24; setView("search"); });
+$("#sortBy").addEventListener("change", () => { visibleCardsLimit = 24; render(); });
 
 $("#university").addEventListener("change", (e) => {
   state.university = e.target.value;
+  visibleCardsLimit = 24;
+  mapBoundsFilter = null;
+  syncMapAreaButtons(false);
   saveState();
   render();
   if (!getActiveReferencePoint().isCustom) fitMapToCurrentFilter();
@@ -1874,6 +2255,8 @@ $("#refPointSelect").addEventListener("change", (e) => {
     showToast(t("map_pin_banner"));
     return;
   }
+  mapBoundsFilter = null;
+  syncMapAreaButtons(false);
   if (val === "university") {
     state.referencePoint = { mode: "university", presetId: "", label: "", short: "", latlng: null };
     setPickingMapPoint(false);
@@ -1891,33 +2274,18 @@ $("#refPointSelect").addEventListener("change", (e) => {
 const addressInput = $("#addressSearchInput");
 if (addressInput) {
   addressInput.addEventListener("input", (e) => handleAddressInput(e.target.value));
-  addressInput.addEventListener("focus", (e) => {
-    if (e.target.value.trim().length >= 2) handleAddressInput(e.target.value);
-  });
+  addressInput.addEventListener("focus", (e) => { if (e.target.value.trim().length >= 2) handleAddressInput(e.target.value); });
   addressInput.addEventListener("keydown", (e) => {
     const box = $("#addressSuggestions");
     if (!box || box.hidden || !addressResults.length) {
-      if (e.key === "Enter" && addressInput.value.trim().length >= 2) {
-        e.preventDefault();
-        handleAddressInput(addressInput.value);
-      }
+      if (e.key === "Enter" && addressInput.value.trim().length >= 2) { e.preventDefault(); handleAddressInput(addressInput.value); }
       return;
     }
     const items = [...box.querySelectorAll(".address-suggestion-item")];
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      activeSuggestionIndex = (activeSuggestionIndex + 1) % items.length;
-      items.forEach((el, i) => el.classList.toggle("active", i === activeSuggestionIndex));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      activeSuggestionIndex = (activeSuggestionIndex - 1 + items.length) % items.length;
-      items.forEach((el, i) => el.classList.toggle("active", i === activeSuggestionIndex));
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      selectAddressSuggestion(activeSuggestionIndex >= 0 ? activeSuggestionIndex : 0);
-    } else if (e.key === "Escape") {
-      hideAddressSuggestions();
-    }
+    if (e.key === "ArrowDown") { e.preventDefault(); activeSuggestionIndex = (activeSuggestionIndex + 1) % items.length; items.forEach((el, i) => el.classList.toggle("active", i === activeSuggestionIndex)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); activeSuggestionIndex = (activeSuggestionIndex - 1 + items.length) % items.length; items.forEach((el, i) => el.classList.toggle("active", i === activeSuggestionIndex)); }
+    else if (e.key === "Enter") { e.preventDefault(); selectAddressSuggestion(activeSuggestionIndex >= 0 ? activeSuggestionIndex : 0); }
+    else if (e.key === "Escape") { hideAddressSuggestions(); }
   });
   addressInput.addEventListener("blur", () => setTimeout(hideAddressSuggestions, 150));
 }
@@ -1925,6 +2293,8 @@ if (addressInput) {
 $("#pickMapPointBtn").addEventListener("click", () => setPickingMapPoint(!isPickingMapPoint));
 $("#resetMapPointBtn").addEventListener("click", () => {
   state.referencePoint = { mode: "university", presetId: "", label: "", short: "", latlng: null };
+  mapBoundsFilter = null;
+  syncMapAreaButtons(false);
   if ($("#addressSearchInput")) $("#addressSearchInput").value = "";
   hideAddressSuggestions();
   saveState();
@@ -1937,17 +2307,12 @@ $("#resetMapPointBtn").addEventListener("click", () => {
 $("#metroToggleBtn").addEventListener("click", () => toggleMetroLayer());
 $("#cercaniasToggleBtn")?.addEventListener("click", () => toggleCercaniasLayer());
 
-document.querySelectorAll("[data-quick-filter]").forEach((btn) => btn.addEventListener("click", () => {
-  applyQuickFilter(btn.dataset.quickFilter);
-}));
+document.querySelectorAll("[data-quick-filter]").forEach((btn) => btn.addEventListener("click", () => applyQuickFilter(btn.dataset.quickFilter)));
 
 $("#filterButton").addEventListener("click", () => $("#filters").classList.toggle("open"));
-document.querySelectorAll("#filters input[value]").forEach((i) => i.addEventListener("change", () => {
-  setView("search");
-  render();
-}));
-$("#filterAvailability")?.addEventListener("change", () => setView("search"));
-$("#filterStay")?.addEventListener("change", () => setView("search"));
+document.querySelectorAll("#filters input[value]").forEach((i) => i.addEventListener("change", () => { visibleCardsLimit = 24; setView("search"); render(); }));
+$("#filterAvailability")?.addEventListener("change", () => { visibleCardsLimit = 24; setView("search"); });
+$("#filterStay")?.addEventListener("change", () => { visibleCardsLimit = 24; setView("search"); });
 $("#clearFilters").addEventListener("click", resetAllFilters);
 $("#resetEmptyButton").addEventListener("click", resetAllFilters);
 
@@ -1955,9 +2320,12 @@ $("#zoomIn").addEventListener("click", () => { if (madridMap) madridMap.zoomIn()
 $("#zoomOut").addEventListener("click", () => { if (madridMap) madridMap.zoomOut(); });
 $("#zoomReset").addEventListener("click", () => fitMapToCurrentFilter());
 
-/* Detail Modal Listeners */
+/* Detail & Share Listeners */
 $("#closeDetail").addEventListener("click", () => closeModal($("#detailBackdrop")));
 $("#detailBackdrop").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeModal($("#detailBackdrop")); });
+$("#shareListingBtn")?.addEventListener("click", () => { if (activeDetailId) openShareModal(activeDetailId); });
+$("#closeShare")?.addEventListener("click", () => closeModal($("#shareBackdrop")));
+$("#shareBackdrop")?.addEventListener("click", (e) => { if (e.target === e.currentTarget) closeModal($("#shareBackdrop")); });
 
 $("#prevPhoto").addEventListener("click", () => {
   const listing = getAllListings().find((l) => l.id === activeDetailId);
@@ -2011,17 +2379,11 @@ $("#requestAccessBtn").addEventListener("click", () => {
   render();
 });
 
-$("#contactHost").addEventListener("click", () => {
-  const id = activeDetailId;
-  closeModal($("#detailBackdrop"));
-  openThread(id);
-});
-
-$("#scheduleVisitBtn")?.addEventListener("click", () => {
-  if (activeDetailId) openVisitModal(activeDetailId);
-});
+$("#contactHost").addEventListener("click", () => { const id = activeDetailId; closeModal($("#detailBackdrop")); openThread(id); });
+$("#scheduleVisitBtn")?.addEventListener("click", () => { if (activeDetailId) openVisitModal(activeDetailId); });
 $("#closeVisit")?.addEventListener("click", () => closeModal($("#visitBackdrop")));
 $("#visitBackdrop")?.addEventListener("click", (e) => { if (e.target === e.currentTarget) closeModal($("#visitBackdrop")); });
+
 $("#visitForm")?.addEventListener("submit", (e) => {
   e.preventDefault();
   const listing = getAllListings().find((l) => l.id === activeVisitListingId);
@@ -2036,6 +2398,7 @@ $("#visitForm")?.addEventListener("submit", (e) => {
     : (getCurrentLang() === "en" ? "in-person visit" : "visita presencial");
 
   state.visits.unshift({ id: Date.now(), listingId: listing.id, mode, date, slot, note });
+  state.favMeta[listing.id] = { ...getFavMeta(listing.id), status: "visit" };
   saveState();
   closeModal($("#visitBackdrop"));
   if (!$("#detailBackdrop").hidden) closeModal($("#detailBackdrop"));
@@ -2099,9 +2462,7 @@ $("#toggleFavDetail").addEventListener("click", () => {
     showToast(getCurrentLang() === "en" ? "Removed from favorites" : "Quitado de favoritos");
   } else {
     state.favorites.push(activeDetailId);
-    if (Array.isArray(state.compareIds) && state.compareIds.length < 3 && !state.compareIds.includes(activeDetailId)) {
-      state.compareIds.push(activeDetailId);
-    }
+    if (Array.isArray(state.compareIds) && state.compareIds.length < 3 && !state.compareIds.includes(activeDetailId)) state.compareIds.push(activeDetailId);
     $("#toggleFavDetail").textContent = t("btn_fav_saved");
     showToast(getCurrentLang() === "en" ? "Saved to favorites" : "Guardado en favoritos");
   }
@@ -2154,9 +2515,14 @@ $("#closePublish").addEventListener("click", () => closeModal($("#publishBackdro
 $("#publishBackdrop").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeModal($("#publishBackdrop")); });
 
 function updatePublishPlanPerk(plan) {
+  const en = getCurrentLang() === "en";
   $("#publishPlanPerk").innerHTML = plan === "pro"
-    ? "<strong>Suscripción Host Pro (19 €/mes):</strong> insignia verificada, mayor visibilidad, vídeo destacado y <b>0% comisión</b> en reservas seguras."
-    : "<strong>Plan Estándar:</strong> publicación gratuita con verificación básica y comisión del 4% solo si reservas por Roomie.";
+    ? (en
+      ? "<strong>Host Pro Subscription (€19/mo):</strong> verified badge, top placement, featured video & <b>0% booking fee</b>."
+      : "<strong>Suscripción Host Pro (19 €/mes):</strong> insignia verificada, mayor visibilidad, vídeo destacado y <b>0% comisión</b> en reservas seguras.")
+    : (en
+      ? "<strong>Standard Plan:</strong> free publishing with basic verification and 4% fee only on confirmed Roomie bookings."
+      : "<strong>Plan Estándar:</strong> publicación gratuita con verificación básica y comisión del 4% solo si reservas por Roomie.");
 }
 
 $("#publishVisibility").addEventListener("change", (e) => { $("#publishInviteField").hidden = e.target.value !== "private"; });
@@ -2167,17 +2533,10 @@ const photoDropzone = $("#publishPhotoDropzone");
 const photoInput = $("#publishPhotosInput");
 if (photoDropzone && photoInput) {
   photoDropzone.addEventListener("click", () => photoInput.click());
-  photoInput.addEventListener("change", (e) => {
-    if (e.target.files?.length) handlePublishFiles(e.target.files);
-    e.target.value = "";
-  });
+  photoInput.addEventListener("change", (e) => { if (e.target.files?.length) handlePublishFiles(e.target.files); e.target.value = ""; });
   photoDropzone.addEventListener("dragover", (e) => { e.preventDefault(); photoDropzone.classList.add("dragover"); });
   photoDropzone.addEventListener("dragleave", () => photoDropzone.classList.remove("dragover"));
-  photoDropzone.addEventListener("drop", (e) => {
-    e.preventDefault();
-    photoDropzone.classList.remove("dragover");
-    if (e.dataTransfer?.files?.length) handlePublishFiles(e.dataTransfer.files);
-  });
+  photoDropzone.addEventListener("drop", (e) => { e.preventDefault(); photoDropzone.classList.remove("dragover"); if (e.dataTransfer?.files?.length) handlePublishFiles(e.dataTransfer.files); });
 }
 
 $("#publishForm").addEventListener("submit", (e) => {
@@ -2237,35 +2596,13 @@ $("#publishForm").addEventListener("submit", (e) => {
       contract: `${bilingualContract ? "Contrato bilingüe ES/EN" : "Contrato verificado"}${empadronamiento ? " · Empadronamiento" : ""}`,
       rules: data.get("bills") ? "Gastos incluidos" : "Gastos aparte"
     },
-    amenities: [
-      data.get("bills") ? "Gastos incluidos" : "Gastos transparentes",
-      empadronamiento ? "Empadronamiento" : "Contrato legal",
-      housingType === "solo" ? "Uso individual" : "Piso compartido",
-      "Wi-Fi fibra"
-    ],
+    amenities: [data.get("bills") ? "Gastos incluidos" : "Gastos transparentes", empadronamiento ? "Empadronamiento" : "Contrato legal", housingType === "solo" ? "Uso individual" : "Piso compartido", "Wi-Fi fibra"],
     profile: { ...state.profile },
     images: listingImages,
     markers: [baseCoords[0] + jitter(), baseCoords[1] + jitter()],
-    host: {
-      name: hostName,
-      initials: hostInitials,
-      online: true,
-      status: "En línea · responde pronto",
-      activity: isPro ? "Host Pro · Publicación destacada" : "Publicación verificada",
-      response: "10 min",
-      rating: "Nuevo"
-    },
+    host: { name: hostName, initials: hostInitials, online: true, status: "En línea · responde pronto", activity: isPro ? "Host Pro · Publicación destacada" : "Publicación verificada", response: "10 min", rating: "Nuevo" },
     reviews: [],
-    mates: housingType === "solo"
-      ? []
-      : [{
-          initials: hostInitials,
-          name: isAnon ? "Anfitrión" : "Ana",
-          info: isAnon || !state.profile.university ? "Estudiante" : `Estudiante · ${state.profile.verification?.institution || "UCM"}`,
-          age: 22,
-          bio: isAnon ? "Perfil con privacidad activada." : "Estudiante en Madrid buscando buen ambiente de convivencia.",
-          tags: ["Publicación reciente", englishHost ? "ES / EN" : "ES"]
-        }]
+    mates: housingType === "solo" ? [] : [{ initials: hostInitials, name: isAnon ? "Anfitrión" : "Ana", info: isAnon || !state.profile.university ? "Estudiante" : `Estudiante · ${state.profile.verification?.institution || "UCM"}`, age: 22, bio: isAnon ? "Perfil con privacidad activada." : "Estudiante en Madrid buscando buen ambiente de convivencia.", tags: ["Publicación reciente", englishHost ? "ES / EN" : "ES"] }]
   };
 
   state.customListings.unshift(newListing);
@@ -2282,11 +2619,7 @@ $("#publishForm").addEventListener("submit", (e) => {
 });
 
 /* Profile & Verification Listeners */
-$("#profileButton").addEventListener("click", () => {
-  syncProfileForm();
-  updateProfileAppearance();
-  $("#profileBackdrop").hidden = false;
-});
+$("#profileButton").addEventListener("click", () => { syncProfileForm(); updateProfileAppearance(); $("#profileBackdrop").hidden = false; });
 $("#closeProfile").addEventListener("click", () => closeModal($("#profileBackdrop")));
 $("#profileBackdrop").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeModal($("#profileBackdrop")); });
 
@@ -2295,8 +2628,8 @@ $("#verifyEmailBtn")?.addEventListener("click", () => {
   const inst = detectInstitutionFromEmail(email);
   if (!inst) {
     showToast(getCurrentLang() === "en"
-      ? "Use a university email (@ucm.es, @uc3m.es, @ie.edu, .edu...)"
-      : "Usa un correo universitario (@ucm.es, @uc3m.es, @upm.es, @ie.edu, .edu...)");
+      ? "Use a university email (@ucm.es, @uax.es, @ufv.es, @ie.edu, .edu...)"
+      : "Usa un correo universitario (@ucm.es, @uax.es, @uc3m.es, @ie.edu, .edu...)");
     return;
   }
   state.profile.verification = { verified: true, method: "email", email, docName: state.profile.verification?.docName || "", institution: inst };
@@ -2322,11 +2655,7 @@ $("#verifyDocInput")?.addEventListener("change", (e) => {
 
 $("#anonymousModeToggle").addEventListener("change", (e) => {
   const f = $("#profileForm");
-  if (e.target.checked) {
-    f.photo.checked = false;
-    f.university.checked = false;
-    f.contact.checked = false;
-  }
+  if (e.target.checked) { f.photo.checked = false; f.university.checked = false; f.contact.checked = false; }
 });
 
 $("#profileForm").addEventListener("submit", (e) => {
@@ -2356,10 +2685,7 @@ function toggleAi(show) {
   if (show) $("#aiInput").focus();
 }
 $("#aiButton").addEventListener("click", () => toggleAi(true));
-$("#mobileAi").addEventListener("click", () => toggleAi($("#aiPanel").hidden));
 $("#closeAi").addEventListener("click", () => toggleAi(false));
-
-document.querySelectorAll("[data-ai]").forEach((b) => b.addEventListener("click", () => handleAiQuery(b.dataset.ai)));
 $("#aiForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const input = $("#aiInput");
@@ -2391,29 +2717,18 @@ $("#arrivalForm").addEventListener("submit", (e) => {
   resetAllFilters();
   $("#budget").value = fd.get("budget");
   const mode = fd.get("housingMode");
-  const setCheck = (val) => {
-    const el = [...document.querySelectorAll("#filters input[value]")].find((i) => i.value === val);
-    if (el) el.checked = true;
-  };
+  const setCheck = (val) => { const el = [...document.querySelectorAll("#filters input[value]")].find((i) => i.value === val); if (el) el.checked = true; };
   if (mode === "shared" || mode === "solo") setCheck(mode);
   if (fd.get("bills")) setCheck("bills");
-  if (fromAbroad) {
-    setCheck("empadronamiento");
-    setCheck("englishHost");
-    setCheck("noGuarantor");
-  }
-  if (fd.get("availableNow") && $("#filterAvailability")) {
-    $("#filterAvailability").value = "now";
-  }
+  if (fromAbroad) { setCheck("empadronamiento"); setCheck("englishHost"); setCheck("noGuarantor"); }
+  if (fd.get("availableNow") && $("#filterAvailability")) $("#filterAvailability").value = "now";
   $("#sortBy").value = "commute";
   setView("search");
   closeModal($("#arrivalBackdrop"));
 
   const uni = getSelectedUniversity();
   const results = getFilteredListings();
-  showToast(fromAbroad
-    ? `🌍 Búsqueda International-Ready hacia ${uni.short} (${results.length} pisos)`
-    : `Búsqueda lista hacia ${uni.short} (${results.length} opciones)`);
+  showToast(fromAbroad ? `🌍 Búsqueda International-Ready hacia ${uni.short} (${results.length} pisos)` : `Búsqueda lista hacia ${uni.short} (${results.length} opciones)`);
   toggleAi(true);
   if (results.length) {
     appendAiMessage(
@@ -2421,13 +2736,6 @@ $("#arrivalForm").addEventListener("submit", (e) => {
       false,
       results.slice(0, 2).map((r) => r.id),
       fromAbroad ? [{ label: "Abrir Checklist Madrid", onClick: () => { $("#arrivalBackdrop").hidden = false; switchArrivalTab("checklist"); } }] : []
-    );
-  } else {
-    appendAiMessage(
-      `No hay coincidencias exactas con esos filtros para <b>${uni.short}</b>. Puedes ampliar presupuesto o quitar «gastos incluidos».`,
-      false,
-      [],
-      [{ label: "Mostrar todos los pisos", onClick: resetAllFilters }]
     );
   }
 });
@@ -2441,7 +2749,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     hideAddressSuggestions();
     if (isPickingMapPoint) setPickingMapPoint(false);
-    ["#detailBackdrop", "#chatBackdrop", "#publishBackdrop", "#profileBackdrop", "#arrivalBackdrop", "#reserveBackdrop", "#visitBackdrop", "#hostPanelBackdrop", "#aiPanel"].forEach((sel) => {
+    ["#detailBackdrop", "#shareBackdrop", "#chatBackdrop", "#publishBackdrop", "#profileBackdrop", "#arrivalBackdrop", "#reserveBackdrop", "#visitBackdrop", "#hostPanelBackdrop", "#aiPanel"].forEach((sel) => {
       const el = $(sel);
       if (el && !el.hidden) closeModal(el);
     });

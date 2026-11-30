@@ -1,4 +1,4 @@
-/* Roomie Map, Transit Index (Metro & Cercanías) and OpenStreetMap Nominatim Search */
+/* Roomie Map, Marker Clustering, Search-This-Area, Transit Index (Metro & Cercanías) and Nominatim Search */
 
 function buildStationLinesIndex(lines) {
   const index = new Map();
@@ -20,11 +20,14 @@ const CERCANIAS_STATION_LINES = buildStationLinesIndex(CERCANIAS_LINES);
 let isPickingMapPoint = false;
 let madridMap = null;
 let listingMarkersLayer = null;
+let listingMarkersById = new Map();
 let metroLayerGroup = null;
 let cercaniasLayerGroup = null;
 let refPointMarker = null;
 let radiusCircle = null;
 let routePolyline = null;
+let mapBoundsFilter = null;
+let isProgrammaticMapMove = false;
 let addressSearchTimer = null;
 let addressAbortController = null;
 let addressResults = [];
@@ -72,28 +75,73 @@ function getListingTransitInfo(coords) {
 
   if (nearestMetro.distanceKm > 3.5 && nearestCercanias.distanceKm > 3.5) {
     const isVillanuevaArea = haversineKm(coords, [40.449, -3.995]) < 6;
-    const busFallback = isVillanuevaArea
-      ? {
-          mode: "bus",
-          icon: "🚌",
-          name: "Bus directo Moncloa / UAX",
-          coords,
-          distanceKm: 0.2,
-          walkMinutes: 3,
-          lines: [
-            { id: "627", label: "627", color: "#178a44" },
-            { id: "581", label: "581", color: "#0b6e4f" }
-          ]
-        }
-      : {
-          mode: "bus",
-          icon: "🚌",
-          name: "Interurbano Madrid",
-          coords,
-          distanceKm: 0.3,
-          walkMinutes: 4,
-          lines: [{ id: "BUS", label: "BUS", color: "#178a44" }]
-        };
+    const isBoadillaArea = haversineKm(coords, [40.405, -3.883]) < 4;
+    const isVillaviciosaArea = haversineKm(coords, [40.365, -3.908]) < 5;
+    const isParacuellosArea = haversineKm(coords, [40.505, -3.530]) < 4.5;
+    let busFallback;
+    if (isVillanuevaArea) {
+      busFallback = {
+        mode: "bus",
+        icon: "🚌",
+        name: "Bus directo Moncloa / UAX",
+        coords,
+        distanceKm: 0.2,
+        walkMinutes: 3,
+        lines: [
+          { id: "627", label: "627", color: "#178a44" },
+          { id: "581", label: "581", color: "#0b6e4f" }
+        ]
+      };
+    } else if (isBoadillaArea) {
+      busFallback = {
+        mode: "bus",
+        icon: "🚊",
+        name: "ML3 / Bus 573 Moncloa",
+        coords,
+        distanceKm: 0.25,
+        walkMinutes: 3,
+        lines: [
+          { id: "ML3", label: "ML3", color: "#ee2e24" },
+          { id: "573", label: "573", color: "#178a44" }
+        ]
+      };
+    } else if (isVillaviciosaArea) {
+      busFallback = {
+        mode: "bus",
+        icon: "🚌",
+        name: "Bus directo Príncipe Pío / UEM",
+        coords,
+        distanceKm: 0.25,
+        walkMinutes: 3,
+        lines: [
+          { id: "518", label: "518", color: "#178a44" },
+          { id: "510", label: "510", color: "#0b6e4f" }
+        ]
+      };
+    } else if (isParacuellosArea) {
+      busFallback = {
+        mode: "bus",
+        icon: "🚌",
+        name: "Bus 211 / 212 Canillejas",
+        coords,
+        distanceKm: 0.25,
+        walkMinutes: 3,
+        lines: [
+          { id: "211", label: "211", color: "#178a44" },
+          { id: "212", label: "212", color: "#0b6e4f" }
+        ]
+      };
+    } else {
+      busFallback = {
+        mode: "bus",
+        icon: "🚌",
+        name: "Bus interurbano Madrid",
+        coords,
+        distanceKm: 0.3,
+        walkMinutes: 4,
+        lines: [{ id: "BUS", label: "BUS", color: "#178a44" }]
+      };
+    }
     return { nearestMetro, nearestCercanias, primaryTransit: busFallback };
   }
 
@@ -133,10 +181,15 @@ function setCustomReferencePoint(latlng, label = "", shortLabel = "") {
     short: cleanShort,
     latlng
   };
+  mapBoundsFilter = null;
+  syncMapAreaButtons();
   saveState();
   setPickingMapPoint(false);
   setView("search");
-  if (madridMap) madridMap.panTo(latlng);
+  if (madridMap) {
+    isProgrammaticMapMove = true;
+    madridMap.panTo(latlng);
+  }
   showToast(getCurrentLang() === "en" ? `Reference point set: ${cleanLabel}` : `Referencia fijada: ${cleanLabel}`);
 }
 
@@ -237,7 +290,10 @@ function selectAddressSuggestion(index) {
   if (input) input.value = item.title;
   hideAddressSuggestions();
   setCustomReferencePoint(item.latlng, item.title, item.short);
-  if (madridMap) madridMap.setView(item.latlng, 13);
+  if (madridMap) {
+    isProgrammaticMapMove = true;
+    madridMap.setView(item.latlng, 13);
+  }
 }
 
 async function fetchNominatimMadrid(query) {
@@ -282,9 +338,7 @@ function handleAddressInput(rawQuery) {
   }
 
   const localMatches = searchLocalPlaces(query);
-  if (localMatches.length) {
-    renderAddressSuggestions(localMatches);
-  }
+  if (localMatches.length) renderAddressSuggestions(localMatches);
 
   if (query.length < 3) {
     if (spinner) spinner.hidden = true;
@@ -310,9 +364,8 @@ function handleAddressInput(rawQuery) {
       );
     } catch (err) {
       if (err && err.name === "AbortError") return;
-      if (localMatches.length) {
-        renderAddressSuggestions(localMatches);
-      } else {
+      if (localMatches.length) renderAddressSuggestions(localMatches);
+      else {
         renderAddressSuggestions([], getCurrentLang() === "en"
           ? "Could not reach OpenStreetMap. Pick a preset or pin on the map."
           : "Sin conexión con OpenStreetMap. Prueba un nodo o fija un punto en el mapa.");
@@ -323,7 +376,30 @@ function handleAddressInput(rawQuery) {
   }, 360);
 }
 
-/* Leaflet Map Initialization & Layers */
+/* Map Area Filter Controls */
+function syncMapAreaButtons(showSearchBtn = false) {
+  const searchBtn = $("#searchMapAreaBtn");
+  const clearBtn = $("#clearMapBoundsBtn");
+  if (searchBtn) searchBtn.hidden = !showSearchBtn;
+  if (clearBtn) clearBtn.hidden = !mapBoundsFilter;
+}
+
+function applyCurrentMapBoundsFilter() {
+  if (!madridMap) return;
+  mapBoundsFilter = madridMap.getBounds();
+  syncMapAreaButtons(false);
+  if (typeof visibleCardsLimit !== "undefined") visibleCardsLimit = 24;
+  setView("search");
+  showToast(getCurrentLang() === "en" ? "Filtered to visible map area" : "Filtrado al área visible del mapa");
+}
+
+function clearMapBoundsFilter() {
+  mapBoundsFilter = null;
+  syncMapAreaButtons(false);
+  render();
+}
+
+/* Leaflet Map Initialization & Clustering */
 function initMadridMap() {
   if (typeof L === "undefined" || madridMap || !$("#madridMap")) return;
   const ref = getActiveReferencePoint();
@@ -355,7 +431,38 @@ function initMadridMap() {
 
   metroLayerGroup = L.layerGroup().addTo(madridMap);
   cercaniasLayerGroup = L.layerGroup().addTo(madridMap);
-  listingMarkersLayer = L.layerGroup().addTo(madridMap);
+
+  if (typeof L.markerClusterGroup === "function") {
+    listingMarkersLayer = L.markerClusterGroup({
+      maxClusterRadius: 42,
+      spiderfyOnMaxZoom: true,
+      showCoverageOnHover: false,
+      zoomToBoundsOnClick: true,
+      iconCreateFunction: (cluster) => {
+        const markers = cluster.getAllChildMarkers();
+        const count = markers.length;
+        const avgEur = Math.round(
+          markers.reduce((sum, m) => sum + (m.options.roomiePrice || 480), 0) / Math.max(1, count)
+        );
+        return L.divIcon({
+          className: "leaflet-div-icon",
+          iconSize: [54, 54],
+          iconAnchor: [27, 27],
+          html: `<div class="roomie-cluster"><strong>${count}</strong><small>~${formatMoney(avgEur)}</small></div>`
+        });
+      }
+    }).addTo(madridMap);
+  } else {
+    listingMarkersLayer = L.layerGroup().addTo(madridMap);
+  }
+
+  madridMap.on("moveend", () => {
+    if (isProgrammaticMapMove) {
+      isProgrammaticMapMove = false;
+      return;
+    }
+    if (currentView === "search") syncMapAreaButtons(true);
+  });
 
   madridMap.on("click", (e) => {
     if (!isPickingMapPoint) return;
@@ -527,6 +634,18 @@ function renderCercaniasLayer() {
   });
 }
 
+function highlightListingMarker(listingId) {
+  document.querySelectorAll(".price-marker.selected").forEach((el) => el.classList.remove("selected"));
+  listingMarkersById.forEach((m) => { if (m.setZIndexOffset) m.setZIndexOffset(0); });
+  if (!listingId) return;
+  const marker = listingMarkersById.get(listingId);
+  if (marker) {
+    if (marker.setZIndexOffset) marker.setZIndexOffset(1200);
+    const btn = marker.getElement()?.querySelector(".price-marker");
+    if (btn) btn.classList.add("selected");
+  }
+}
+
 function renderMadridMap(list) {
   syncReferencePointUI();
   renderMetroLayer();
@@ -570,6 +689,9 @@ function renderMadridMap(list) {
   }
 
   listingMarkersLayer.clearLayers();
+  listingMarkersById.clear();
+  const batchMarkers = [];
+
   list.forEach((l) => {
     const distClass = l.proximity === "medium" ? "medium-dist" : l.proximity === "far" ? "far-dist" : "";
     const privClass = l.public ? "" : "private-marker";
@@ -579,21 +701,35 @@ function renderMadridMap(list) {
       iconAnchor: [29, 14],
       html: `<button type="button" class="price-marker ${distClass} ${privClass}" data-map-id="${l.id}">${formatMoney(l.price)}</button>`
     });
-    const marker = L.marker(l.markers, { icon }).addTo(listingMarkersLayer);
-    marker.on("mouseover", () => drawRouteToListing(l));
-    marker.on("mouseout", () => drawRouteToListing(null));
+    const marker = L.marker(l.markers, { icon, roomiePrice: l.price });
+    marker.on("mouseover", () => {
+      highlightListingMarker(l.id);
+      drawRouteToListing(l);
+    });
+    marker.on("mouseout", () => {
+      highlightListingMarker(null);
+      drawRouteToListing(null);
+    });
     marker.on("click", () => {
-      document.querySelectorAll(".price-marker").forEach((x) => x.classList.remove("selected"));
-      const btn = marker.getElement()?.querySelector(".price-marker");
-      if (btn) btn.classList.add("selected");
+      highlightListingMarker(l.id);
       drawRouteToListing(l);
       openDetail(l.id);
     });
+    listingMarkersById.set(l.id, marker);
+    batchMarkers.push(marker);
   });
+
+  if (typeof listingMarkersLayer.addLayers === "function") {
+    listingMarkersLayer.addLayers(batchMarkers);
+  } else {
+    batchMarkers.forEach((m) => m.addTo(listingMarkersLayer));
+  }
 }
 
 function fitMapToCurrentFilter() {
   if (!madridMap) return;
+  isProgrammaticMapMove = true;
+  syncMapAreaButtons(false);
   if (radiusCircle) {
     madridMap.fitBounds(radiusCircle.getBounds(), { padding: [24, 24], maxZoom: 13 });
     return;
