@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7f5">
+  <title>Roomie — Encuentra tu piso y tu gente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Roomie inicio" id="brandHome">
+      <span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M5 14.5 16 7l11 7.5V26H5Z"/><path d="M12 26v-8h8v8"/></svg></span>
+      <span>roomie</span>
+    </a>
+    <nav class="main-nav" aria-label="Navegación">
+      <button class="nav-item active" data-view="search">Explorar</button>
+      <button class="nav-item" data-view="favorites">Favoritos <span class="count" id="favoriteCount">0</span></button>
+      <button class="nav-item" data-view="messages">Mensajes <span class="count unread-badge" id="unreadCount">1</span></button>
+    </nav>
+    <div class="header-actions">
+      <button class="text-button" id="publishButton">+ Publicar piso</button>
+      <button class="avatar-button" id="profileButton" aria-label="Perfil y privacidad">AM</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Tu ciudad universitaria · Madrid · Sin llamadas ni pisos fantasma</p>
+        <h1>Encuentra piso.<br><em>Encuentra a tu gente.</em></h1>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="arrival-pill" id="arrivalGuideBtn"><span>🧭</span><div><strong>¿Acabas de llegar?</strong><small>Te guiamos en 3 pasos</small></div></button>
+        <button class="ai-button" id="aiButton"><span>✦</span><div><strong>Asistente Roomie</strong><small>Agente IA · filtros y ayuda</small></div><b>›</b></button>
+      </div>
+    </section>
+
+    <section class="search-panel" aria-label="Buscador">
+      <div class="search-field university-field">
+        <label for="university">Universidad / Campus</label>
+        <select id="university"></select>
+      </div>
+      <div class="search-field ref-point-field">
+        <label for="refPointSelect">Punto de referencia</label>
+        <select id="refPointSelect"></select>
+      </div>
+      <div class="search-field">
+        <label for="proximity">Cercanía / Distancia</label>
+        <select id="proximity">
+          <option value="all">Cualquiera</option>
+          <optgroup label="Distancia en kilómetros">
+            <option value="5km">Hasta 5 km</option>
+            <option value="10km">Hasta 10 km</option>
+            <option value="15km">Hasta 15 km</option>
+            <option value="20km">Hasta 20 km</option>
+            <option value="25km">Hasta 25 km</option>
+            <option value="30km">Hasta 30 km</option>
+          </optgroup>
+          <optgroup label="Tiempo estimado">
+            <option value="near">Cerca · hasta 15 min</option>
+            <option value="medium">Distancia media · 16–25 min</option>
+            <option value="far">Más lejos · más de 25 min</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="search-field">
+        <label for="budget">Precio máximo</label>
+        <select id="budget">
+          <option value="1200">Cualquier precio</option>
+          <option value="420">Hasta 420 €</option>
+          <option value="480">Hasta 480 €</option>
+          <option value="550">Hasta 550 €</option>
+          <option value="650">Hasta 650 €</option>
+          <option value="800">Hasta 800 €</option>
+        </select>
+      </div>
+      <button class="search-button" id="searchButton" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg></button>
+    </section>
+
+    <section class="content">
+      <div class="results-column">
+        <div class="results-heading">
+          <div>
+            <h2 id="resultsTitle">Pisos cerca de tu campus</h2>
+            <p id="resultsCount"></p>
+          </div>
+          <div class="results-actions">
+            <select class="sort-select" id="sortBy" aria-label="Ordenar resultados">
+              <option value="compatibility">Más compatibles</option>
+              <option value="commute">Más cerca</option>
+              <option value="price-asc">Precio: menor a mayor</option>
+              <option value="price-desc">Precio: mayor a menor</option>
+            </select>
+            <button class="filter-button" id="filterButton"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filtros <span class="filter-pill" id="activeFilterCount" hidden>0</span></button>
+          </div>
+        </div>
+        <div class="quick-pills" id="quickPills" role="group" aria-label="Filtros rápidos">
+          <button type="button" class="quick-pill active" data-quick-filter="all">Todos</button>
+          <button type="button" class="quick-pill" data-quick-filter="shared">Compartir piso</button>
+          <button type="button" class="quick-pill" data-quick-filter="solo">Sin compartir</button>
+          <button type="button" class="quick-pill" data-quick-filter="budget480">Hasta 480 €/mes</button>
+          <button type="button" class="quick-pill" data-quick-filter="bills">Gastos incluidos</button>
+          <button type="button" class="quick-pill" data-quick-filter="public">Públicos</button>
+          <button type="button" class="quick-pill" data-quick-filter="private">🔒 Privados</button>
+        </div>
+        <div class="filters" id="filters">
+          <label><input type="checkbox" value="shared"> Compartir piso</label>
+          <label><input type="checkbox" value="solo"> Sin compartir (Estudio)</label>
+          <label><input type="checkbox" value="verified"> Perfiles verificados</label>
+          <label><input type="checkbox" value="public"> Solo públicos</label>
+          <label><input type="checkbox" value="private"> Solo privados</label>
+          <label><input type="checkbox" value="bills"> Gastos incluidos</label>
+          <label><input type="checkbox" value="video"> Con vídeo tour</label>
+          <button type="button" class="clear-filters" id="clearFilters" hidden>Limpiar filtros</button>
+        </div>
+        <div class="listing-grid" id="listingGrid"></div>
+        <div class="empty-state" id="emptyState" hidden>
+          <span>⌕</span>
+          <h3 id="emptyTitle">No encontramos coincidencias</h3>
+          <p id="emptyDesc">Prueba otro rango de cercanía, presupuesto o limpia los filtros.</p>
+          <button type="button" class="secondary-button" id="resetEmptyButton">Restablecer búsqueda</button>
+        </div>
+      </div>
+
+      <aside class="map-column" aria-label="Mapa de la Comunidad de Madrid">
+        <div class="map-toolbar" aria-label="Controles del mapa y Metro">
+          <div class="map-toolbar-row">
+            <button type="button" class="map-pin-btn" id="pickMapPointBtn">📍 Fijar punto en mapa</button>
+            <button type="button" class="map-pin-btn metro-toggle-btn" id="metroToggleBtn" aria-pressed="false">🚇 Metro L1–L11 <span class="metro-state-tag" id="metroStateTag">Oculto</span></button>
+            <button type="button" class="map-reset-pin" id="resetMapPointBtn" hidden>🎓 Volver al campus</button>
+          </div>
+          <div class="metro-lines-bar" id="metroLinesBar" hidden></div>
+        </div>
+        <div class="map" id="interactiveMap">
+          <div class="leaflet-map" id="madridMap"></div>
+          <div class="map-pin-banner" id="mapPinBanner" hidden>Haz clic en el mapa de Madrid para fijar tu punto de referencia</div>
+          <div class="map-legend">
+            <span><i class="dot near"></i> ≤15 min</span>
+            <span><i class="dot medium"></i> 16–25 min</span>
+            <span><i class="dot far"></i> >25 min</span>
+          </div>
+          <div class="map-tooltip" id="mapTooltip" hidden></div>
+          <div class="map-controls">
+            <button type="button" id="zoomIn" aria-label="Ampliar mapa">+</button>
+            <button type="button" id="zoomOut" aria-label="Reducir mapa">−</button>
+            <button type="button" id="zoomReset" aria-label="Centrar mapa">⌖</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <nav class="mobile-dock" aria-label="Navegación móvil">
+    <button type="button" class="dock-btn active" data-view="search"><span>⌕</span><small>Explorar</small></button>
+    <button type="button" class="dock-btn" data-view="favorites"><span>♡</span><small>Favoritos</small></button>
+    <button type="button" class="dock-btn" id="mobilePublish"><span>＋</span><small>Publicar</small></button>
+    <button type="button" class="dock-btn" data-view="messages"><span>✉</span><small>Chats</small></button>
+    <button type="button" class="dock-btn" id="mobileAi"><span>✦</span><small>Asistente</small></button>
+  </nav>
+
+  <div class="modal-backdrop" id="detailBackdrop" hidden>
+    <section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <button class="modal-close" id="closeDetail" aria-label="Cerrar">×</button>
+      <div class="detail-media">
+        <div class="detail-gallery" id="detailGallery">
+          <div class="gallery-controls">
+            <button type="button" class="gallery-nav" id="prevPhoto" aria-label="Foto anterior">‹</button>
+            <button type="button" class="gallery-nav" id="nextPhoto" aria-label="Siguiente foto">›</button>
+          </div>
+          <div class="gallery-bar">
+            <div class="gallery-thumbs" id="galleryThumbs"></div>
+            <button type="button" class="video-toggle" id="videoToggle" hidden>▶ Vídeo tour</button>
+          </div>
+        </div>
+        <div class="detail-video-stage" id="detailVideoStage" hidden>
+          <div class="video-player-card">
+            <div class="video-scene" id="videoScene"></div>
+            <div class="video-progress"><div class="video-progress-fill" id="videoProgressFill"></div></div>
+            <div class="video-bar">
+              <button type="button" id="videoPlayBtn">⏸ Pausar tour</button>
+              <span id="videoCaption">Recorrido virtual · Habitación y zonas comunes</span>
+              <button type="button" id="closeVideoBtn">Ver fotos</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-body">
+        <div class="detail-copy">
+          <div class="detail-top-tags">
+            <p class="detail-label" id="detailVisibility"></p>
+            <span class="detail-price-pill" id="detailPrice"></span>
+          </div>
+          <h2 id="detailTitle"></h2>
+          <p class="detail-location" id="detailLocation"></p>
+          <p class="detail-description" id="detailDescription"></p>
+          <div id="detailSpecs" class="detail-specs"></div>
+          <div id="detailConditions" class="detail-conditions"></div>
+          <div id="detailAmenities"></div>
+          <div class="private-gate" id="privateGate" hidden>
+            <div class="private-gate-head">
+              <strong>🔒 Publicación privada</strong>
+              <p>Este piso solo muestra la dirección exacta, compañeros y reseñas a estudiantes con invitación o solicitud aceptada.</p>
+            </div>
+            <div class="private-gate-actions">
+              <form id="inviteCodeForm" class="invite-form">
+                <input type="text" id="inviteCodeInput" placeholder="Código (prueba: VALLEY24)" autocomplete="off">
+                <button type="submit" class="secondary-button">Desbloquear</button>
+              </form>
+              <button type="button" class="primary-button" id="requestAccessBtn">Solicitar invitación al host</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="host-card">
+          <div class="host-heading">
+            <span class="host-avatar" id="hostAvatar"></span>
+            <div>
+              <strong id="hostName"></strong>
+              <small id="hostStatus"></small>
+            </div>
+          </div>
+          <div class="host-activity" id="hostActivity"></div>
+          <div class="host-stats">
+            <span><b id="hostResponse"></b><small>respuesta media</small></span>
+            <span><b id="hostRating"></b><small>valoración</small></span>
+          </div>
+          <button class="primary-button" id="contactHost">Enviar mensaje</button>
+          <button class="secondary-button full-width" id="reserveSafeBtn" style="margin-top:8px">🔒 Solicitar reserva segura</button>
+          <button class="secondary-button full-width" id="toggleFavDetail" style="margin-top:8px">Guardar en favoritos</button>
+          <button class="danger-link" id="deleteListingBtn" hidden>Eliminar mi publicación</button>
+        </aside>
+
+        <section class="roommates" id="roommatesSection">
+          <div class="section-subhead">
+            <h3>Con quién compartirías</h3>
+            <small>Pulsa en un perfil para ver hábitos y compatibilidad</small>
+          </div>
+          <div id="roommateList"></div>
+          <div class="mate-profile-card" id="mateProfileCard" hidden></div>
+        </section>
+
+        <section class="reviews" id="reviewsSection">
+          <div class="section-subhead">
+            <h3>Reseñas verificadas <span id="reviewCount"></span></h3>
+            <button type="button" class="text-link-btn" id="toggleReviewForm">+ Escribir reseña</button>
+          </div>
+          <form class="review-form" id="reviewForm" hidden>
+            <div class="form-row">
+              <label>Valoración
+                <select name="rating">
+                  <option value="5.0">5.0 ★ Excelente</option>
+                  <option value="4.5">4.5 ★ Muy bueno</option>
+                  <option value="4.0">4.0 ★ Bueno</option>
+                  <option value="3.5">3.5 ★ Correcto</option>
+                </select>
+              </label>
+              <label>Estancia
+                <input name="stay" placeholder="Ej. Curso 2025-2026" value="Curso actual">
+              </label>
+            </div>
+            <label>Tu experiencia
+              <textarea name="text" rows="2" required placeholder="Cuenta cómo fue la convivencia, la comunicación con el host y el estado del piso..."></textarea>
+            </label>
+            <button type="submit" class="primary-button">Publicar reseña verificada</button>
+          </form>
+          <div id="reviewList"></div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="chatBackdrop" hidden>
+    <aside class="chat-panel" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+      <header>
+        <div class="chat-header-left">
+          <button type="button" class="icon-button small-icon" id="chatBackBtn" aria-label="Ver conversaciones" hidden>←</button>
+          <div class="chat-person">
+            <span class="mini-avatar" id="chatAvatar">LC</span>
+            <div>
+              <strong id="chatTitle">Mensajes</strong>
+              <small id="chatSubtitle"><i></i> Selecciona una conversación</small>
+            </div>
+          </div>
+        </div>
+        <button class="icon-button" id="closeChat" aria-label="Cerrar">×</button>
+      </header>
+
+      <div class="chat-inbox" id="chatInbox"></div>
+
+      <div class="chat-thread" id="chatThread" hidden>
+        <div class="chat-context-bar" id="chatContextBar"></div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-quick-replies" id="chatQuickReplies">
+          <button type="button" data-quick="¿Sigue disponible la habitación?">¿Sigue disponible?</button>
+          <button type="button" data-quick="¿Cuándo podríamos hacer una visita?">Pedir visita</button>
+          <button type="button" data-quick="¿Están los gastos incluidos en el precio?">Consultar gastos</button>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" type="text" placeholder="Escribe un mensaje..." autocomplete="off">
+          <button type="submit" aria-label="Enviar">↑</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <div class="modal-backdrop" id="publishBackdrop" hidden>
+    <section class="form-modal" role="dialog" aria-modal="true" aria-labelledby="publishTitle">
+      <header><div><p class="eyebrow">Nueva vacante</p><h2 id="publishTitle">Publicar piso</h2></div><button class="icon-button" id="closePublish" aria-label="Cerrar">×</button></header>
+      <form id="publishForm">
+        <label>Título<input required name="title" placeholder="Habitación luminosa en Moncloa"></label>
+        <div class="form-row">
+          <label>Zona / Barrio
+            <select name="zone">
+              <option value="moncloa">Moncloa · Argüelles</option>
+              <option value="chamberi">Chamberí · Ríos Rosas</option>
+              <option value="centro">Centro · Malasaña</option>
+              <option value="latina">Latina · Puerta del Ángel</option>
+              <option value="retiro">Retiro · Pacífico</option>
+              <option value="getafe">Getafe · Campus UC3M</option>
+            </select>
+          </label>
+          <label>Precio (€/mes)<input required name="price" type="number" min="150" max="2000" placeholder="480"></label>
+        </div>
+        <div class="form-row">
+          <label>Modalidad
+            <select name="housingType" id="publishHousingType">
+              <option value="shared">Compartir piso (habitación)</option>
+              <option value="solo">Sin compartir (piso / estudio)</option>
+            </select>
+          </label>
+          <label id="publishRoommatesLabel">Compañeros actuales
+            <select name="roommates">
+              <option value="1">1 compañero/a</option>
+              <option value="2" selected>2 compañeros</option>
+              <option value="3">3 compañeros</option>
+              <option value="4">4 compañeros</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Visibilidad
+            <select name="visibility" id="publishVisibility">
+              <option value="public">Pública · visible para todos</option>
+              <option value="private">Privada · solo por invitación</option>
+            </select>
+          </label>
+          <label>Suscripción del host
+            <select name="hostPlan" id="publishHostPlan">
+              <option value="free">Estándar (Gratis · 4% comisión reserva)</option>
+              <option value="pro">Host Pro (19 €/mes · Destacado + 0% comisión)</option>
+            </select>
+          </label>
+        </div>
+        <div class="plan-perk-box" id="publishPlanPerk">
+          <strong>Plan Estándar:</strong> publicación gratuita con verificación básica y comisión del 4% solo si reservas por Roomie.
+        </div>
+        <label class="check-row"><input type="checkbox" name="sponsored"> Impulsar con publicidad destacada (+9 €/semana en primeras posiciones)</label>
+        <label id="publishInviteField" hidden>Código de invitación (opcional)<input name="inviteCode" placeholder="Ej. VALLEY24"></label>
+        <label>Descripción<textarea name="description" rows="3" placeholder="Cuenta qué ofrece el piso, servicios incluidos y cómo es la convivencia..."></textarea></label>
+        <div class="publish-checks">
+          <label class="check-row"><input type="checkbox" name="bills"> Gastos incluidos (agua, luz, wifi)</label>
+          <label class="check-row"><input type="checkbox" name="video"> Incluir recorrido en vídeo tour</label>
+          <label class="check-row"><input type="checkbox" name="anonymous"> No compartir mis datos personales (publicar de forma anónima)</label>
+        </div>
+        <button class="primary-button" type="submit">Publicar vacante</button>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="profileBackdrop" hidden>
+    <section class="form-modal small-modal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+      <header><div><p class="eyebrow">Privacidad y compatibilidad</p><h2 id="profileTitle">Tu perfil</h2></div><button class="icon-button" id="closeProfile" aria-label="Cerrar">×</button></header>
+      <div class="profile-summary">
+        <span class="profile-avatar" id="profilePreviewAvatar">AM</span>
+        <div>
+          <strong id="profilePreviewName">Ana Martín</strong>
+          <small id="profilePreviewSub">Estudiante verificada · UCM</small>
+        </div>
+      </div>
+      <form id="profileForm">
+        <div class="profile-section-title">Control de privacidad</div>
+        <label class="check-row"><input type="checkbox" name="anonymousMode" id="anonymousModeToggle"> Modo discreto: no compartir mis datos personales</label>
+        <label class="check-row"><input type="checkbox" name="photo" checked> Mostrar mi fotografía / iniciales</label>
+        <label class="check-row"><input type="checkbox" name="university" checked> Mostrar mi universidad</label>
+        <label class="check-row"><input type="checkbox" name="contact"> Compartir teléfono con co-inquilinos</label>
+
+        <div class="profile-section-title">Tus hábitos (calculan tu % compatible)</div>
+        <div class="form-row">
+          <label>Horario
+            <select name="schedule">
+              <option value="early">Madrugador/a</option>
+              <option value="balanced" selected>Equilibrado</option>
+              <option value="night">Nocturno/a</option>
+            </select>
+          </label>
+          <label>Orden en casa
+            <select name="cleanliness">
+              <option value="high" selected>Muy ordenado/a</option>
+              <option value="medium">Normal</option>
+              <option value="relaxed">Relajado/a</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Ambiente
+            <select name="vibe">
+              <option value="quiet">Tranquilo / estudio</option>
+              <option value="balanced" selected>Equilibrado</option>
+              <option value="social">Muy social</option>
+            </select>
+          </label>
+          <label>Mascotas
+            <select name="pets">
+              <option value="ok" selected>Me gustan / sin problema</option>
+              <option value="no">Prefiero sin mascotas</option>
+            </select>
+          </label>
+        </div>
+        <button class="primary-button" type="submit">Guardar preferencias</button>
+      </form>
+    </section>
+  </div>
+
+  <aside class="ai-panel" id="aiPanel" aria-label="Asistente IA" hidden>
+    <header>
+      <div><p class="eyebrow">Asistente Roomie</p><strong>Tu copiloto de piso</strong></div>
+      <button class="icon-button" id="closeAi" aria-label="Cerrar">×</button>
+    </header>
+    <div class="ai-messages" id="aiMessages">
+      <div class="ai-message">¡Hola! Analizo los pisos según tu universidad, presupuesto y hábitos. Pregúntame lo que necesites o usa un acceso rápido.</div>
+    </div>
+    <div class="ai-suggestions">
+      <button type="button" data-ai="Acabo de llegar a Madrid y estoy perdido, guíame">Soy nuevo en Madrid</button>
+      <button type="button" data-ai="¿Qué pisos están cerca de mi universidad?">Pisos cerca</button>
+      <button type="button" data-ai="¿Cuál es mi mejor compatibilidad?">Mejor match</button>
+      <button type="button" data-ai="Quiero vivir sin compartir, ¿qué estudios hay?">Sin compartir</button>
+      <button type="button" data-ai="Busco algo barato con gastos incluidos por dinero">Barato y gastos incl.</button>
+    </div>
+    <form class="ai-form" id="aiForm">
+      <input id="aiInput" type="text" placeholder="Ej: piso barato cerca con vídeo..." autocomplete="off">
+      <button type="submit" aria-label="Preguntar">↑</button>
+    </form>
+  </aside>
+
+  <div class="modal-backdrop" id="arrivalBackdrop" hidden>
+    <section class="form-modal small-modal" role="dialog" aria-modal="true" aria-labelledby="arrivalTitle">
+      <header>
+        <div><p class="eyebrow">Llegada rápida a Madrid</p><h2 id="arrivalTitle">¿Acabas de llegar y no sabes por dónde empezar?</h2></div>
+        <button class="icon-button" id="closeArrival" aria-label="Cerrar">×</button>
+      </header>
+      <p class="arrival-intro">En 10 segundos configuramos tu búsqueda, calculamos tiempos reales hasta tu facultad y te mostramos pisos seguros sin sorpresas.</p>
+      <form id="arrivalForm">
+        <label>1. ¿Dónde vas a estudiar?
+          <select name="university" id="arrivalUniversity"></select>
+        </label>
+        <div class="form-row">
+          <label>2. ¿Cómo prefieres vivir?
+            <select name="housingMode">
+              <option value="shared">Compartir piso y conocer gente</option>
+              <option value="solo">Sin compartir (estudio / piso)</option>
+              <option value="any">Me da igual, quiero rapidez</option>
+            </select>
+          </label>
+          <label>3. Presupuesto máximo al mes
+            <select name="budget">
+              <option value="480">Hasta 480 €</option>
+              <option value="550" selected>Hasta 550 €</option>
+              <option value="650">Hasta 650 €</option>
+              <option value="800">Hasta 800 €</option>
+              <option value="1200">Cualquier precio</option>
+            </select>
+          </label>
+        </div>
+        <label class="check-row"><input type="checkbox" name="bills" checked> Priorizar gastos incluidos (sin sustos en facturas)</label>
+        <button class="primary-button" type="submit">Encontrar pisos rápidos ahora</button>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="reserveBackdrop" hidden>
+    <section class="form-modal small-modal" role="dialog" aria-modal="true" aria-labelledby="reserveTitle">
+      <header>
+        <div><p class="eyebrow">Pago protegido · Sin sorpresas</p><h2 id="reserveTitle">Reserva segura</h2></div>
+        <button class="icon-button" id="closeReserve" aria-label="Cerrar">×</button>
+      </header>
+      <div class="reserve-summary" id="reserveSummary"></div>
+      <form id="reserveForm">
+        <label>Fecha estimada de entrada<input type="date" name="moveIn" required></label>
+        <label>Mensaje breve para el host<textarea name="note" rows="2" placeholder="Hola, llego a Madrid para el próximo cuatrimestre..."></textarea></label>
+        <button class="primary-button" type="submit">Confirmar solicitud protegida</button>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
