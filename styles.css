@@ -1928,9 +1928,408 @@ main { max-width: 1440px; margin: auto; }
 
 .mobile-dock { display: none; }
 
+/* Locale (ES/EN + Currency) & Host Pro Header Controls */
+.locale-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lang-switch {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--cream);
+}
+.lang-btn {
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.lang-btn.active {
+  background: var(--green);
+  color: white;
+}
+.currency-select {
+  height: 30px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  outline: none;
+}
+.host-panel-btn {
+  height: 34px;
+  padding: 0 11px;
+  border: 1px solid #cbe0d3;
+  border-radius: 9px;
+  background: #edf6f0;
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.host-panel-btn:hover { border-color: var(--green); background: #e1f0e7; }
+
+/* International-Ready Badges & Neighborhood Guide */
+.card-intl-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 8px;
+}
+.intl-tag {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #eef4fb;
+  color: #1f4f78;
+  font-size: 10px;
+  font-weight: 700;
+}
+.intl-tag.emp { background: #e7f6ee; color: #145e49; }
+.intl-tag.nog { background: #fef4e6; color: #874e16; }
+
+.detail-intl-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.detail-intl-badges .intl-tag {
+  padding: 4px 8px;
+  font-size: 11px;
+  border-radius: 7px;
+}
+
+.neighborhood-card {
+  margin: 0 0 14px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1px solid #d7e4dc;
+  background: linear-gradient(135deg, #f7fbf8 0%, #eff6f1 100%);
+}
+.hood-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.hood-head strong {
+  font-size: 12.5px;
+  color: var(--green-dark);
+}
+.hood-thermo {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.hood-thermo.below { background: #daf3e4; color: #125841; }
+.hood-thermo.avg { background: #e9eff0; color: #475750; }
+.hood-thermo.above { background: #feecd9; color: #8c4b14; }
+.neighborhood-card p {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #465750;
+  line-height: 1.45;
+}
+.hood-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 11px;
+  color: #374740;
+  font-weight: 700;
+}
+
+/* Anti-Scam Shield in Host Card */
+.shield-box {
+  margin-top: 12px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  background: #edf6f1;
+  border: 1px solid #cbe0d3;
+}
+.shield-box strong {
+  display: block;
+  font-size: 11.5px;
+  color: var(--green-dark);
+}
+.shield-box p {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: #4b5d56;
+  line-height: 1.4;
+}
+
+/* Chat Message Translation */
+.message-wrap {
+  display: flex;
+  flex-direction: column;
+  max-width: 85%;
+  align-self: flex-start;
+  gap: 4px;
+}
+.message-wrap.sent {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.message-wrap .message { max-width: 100%; }
+.msg-translate-btn {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  padding: 0 4px;
+  color: var(--green);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.msg-translate-btn:hover { text-decoration: underline; }
+.msg-translation {
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #f5f9f6;
+  border: 1px solid #dce7e0;
+  font-size: 12px;
+  color: #3b4b44;
+  line-height: 1.4;
+}
+.msg-translation small {
+  display: block;
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+.chat-context-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+/* Student Verification & Language Chips in Profile */
+.verify-box {
+  margin-top: 14px;
+  padding: 13px;
+  border-radius: 12px;
+  border: 1px solid #cfe0d6;
+  background: #f4f9f6;
+  display: grid;
+  gap: 8px;
+}
+.verify-status-line {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green-dark);
+}
+.verify-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+.verify-row input {
+  height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  font-size: 12.5px;
+}
+.verify-doc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.verify-doc-row small { color: var(--muted); font-size: 11px; }
+
+.lang-chips-field { display: grid; gap: 6px; }
+.lang-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lang-chips-row label {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: var(--ink) !important;
+}
+.lang-chips-row input { width: 14px !important; height: 14px !important; margin: 0; }
+
+/* Arrival Modal Tabs & Madrid Relocation Checklist */
+.modal-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+}
+.modal-tab {
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+.modal-tab.active {
+  background: white;
+  color: var(--green-dark);
+  box-shadow: 0 2px 6px rgba(23, 33, 29, .08);
+}
+
+.checklist-header {
+  margin-top: 14px;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--green-dark);
+}
+.checklist-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: #e4ece7;
+  overflow: hidden;
+}
+.checklist-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--green);
+  transition: width .25s ease;
+}
+.checklist-list {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+.checklist-item {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  cursor: pointer;
+}
+.checklist-item.done {
+  background: #f4faf6;
+  border-color: #c5dfd0;
+}
+.checklist-item input {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+}
+.checklist-item strong {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.checklist-item.done strong {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.checklist-item small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: #5a6a63;
+  line-height: 1.4;
+}
+
+/* Host Pro Dashboard Modal */
+.host-panel-modal { width: min(680px, calc(100% - 32px)); }
+.host-panel-body { margin-top: 16px; display: grid; gap: 14px; }
+.host-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.host-kpi-card {
+  padding: 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: #f9fbf9;
+}
+.host-kpi-card small { display: block; color: var(--muted); font-size: 10.5px; font-weight: 700; }
+.host-kpi-card strong { display: block; margin-top: 4px; font-family: "Manrope", sans-serif; font-size: 21px; color: var(--green-dark); }
+.host-plan-banner {
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #176b5a 0%, #115346 100%);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.host-plan-banner p { margin: 3px 0 0; font-size: 12px; opacity: .9; }
+.host-plan-banner button {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: white;
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 800;
+}
+.host-listings-list { display: grid; gap: 8px; }
+.host-listing-row {
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.host-listing-info strong { display: block; font-size: 13px; }
+.host-listing-info small { color: var(--muted); font-size: 11px; }
+.host-listing-stats {
+  display: flex;
+  gap: 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #46554e;
+}
+
 @media (max-width: 980px) {
-  .topbar { padding: 0 20px; gap: 20px; }
-  .main-nav { gap: 16px; }
+  .topbar { padding: 0 20px; gap: 14px; }
+  .main-nav { gap: 14px; }
+  .header-actions { gap: 10px; }
+  .host-panel-btn span:last-child { display: none; }
   .content { grid-template-columns: 1fr; height: auto; }
   .map-column { height: 420px; }
   .listing-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1945,12 +2344,14 @@ main { max-width: 1440px; margin: auto; }
   .search-field { height: auto; padding: 6px 12px; border-right: 0; }
   .search-field:nth-child(n + 3) { border-top: 1px solid var(--line); }
   .search-button { grid-column: 3; grid-row: 1 / 3; }
+  .host-kpi-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 680px) {
   body { padding-bottom: 70px; }
-  .topbar { height: 64px; }
-  .main-nav, .text-button, .ai-button { display: none; }
+  .topbar { height: 64px; gap: 8px; }
+  .main-nav, .text-button, .ai-button, .host-panel-btn { display: none; }
+  .currency-select { display: none; }
   .hero { padding-top: 20px; flex-direction: column; align-items: flex-start; }
   .hero-actions { width: 100%; }
   .arrival-pill { width: 100%; height: 48px; }
@@ -1959,6 +2360,7 @@ main { max-width: 1440px; margin: auto; }
   .partner-ad-card { flex-direction: column; align-items: flex-start; }
   .compare-header, .compare-hint-box { flex-direction: column; align-items: flex-start; }
   .photo-preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .verify-row { grid-template-columns: 1fr; }
   .search-panel { min-height: 0; height: auto; grid-template-columns: 1fr 48px; padding: 10px; }
   .university-field, .ref-point-field { grid-column: 1; }
   .search-field { border-right: 0; padding: 6px 10px; height: auto; }

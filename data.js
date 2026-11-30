@@ -1,3 +1,7 @@
+/* Roomie Data Module: Universities, 16 Neighborhood Guides, 44 Madrid Listings, Metro & Cercanías, Arrival Checklist */
+
+const STORAGE_KEY = "roomie_mvp_state_v2";
+
 const UNIVERSITIES = [
   { id: "complutense", group: "Universidades Públicas", name: "UCM · Ciudad Universitaria", short: "UCM", coords: [40.4493, -3.7272] },
   { id: "ucm_somosaguas", group: "Universidades Públicas", name: "UCM · Campus Somosaguas", short: "UCM Som.", coords: [40.4328, -3.7905] },
@@ -16,7 +20,9 @@ const UNIVERSITIES = [
   { id: "ceu", group: "Privadas y Escuelas", name: "CEU San Pablo · Moncloa", short: "CEU", coords: [40.4426, -3.7168] },
   { id: "ie", group: "Privadas y Escuelas", name: "IE University · IE Tower", short: "IE Tower", coords: [40.4777, -3.6873] },
   { id: "cunef", group: "Privadas y Escuelas", name: "CUNEF Universidad", short: "CUNEF", coords: [40.4605, -3.7250] },
-  { id: "nebrija", group: "Privadas y Escuelas", name: "Universidad Nebrija · Princesa", short: "Nebrija", coords: [40.4295, -3.7145] }
+  { id: "nebrija", group: "Privadas y Escuelas", name: "Universidad Nebrija · Princesa", short: "Nebrija", coords: [40.4295, -3.7145] },
+  { id: "uax_chamberi", group: "Privadas y Escuelas", name: "UAX · Campus Chamberí (Arapiles)", short: "UAX Chamb.", coords: [40.4321, -3.7068] },
+  { id: "uax_villanueva", group: "Privadas y Escuelas", name: "UAX · Villanueva de la Cañada", short: "UAX Vill.", coords: [40.4519, -3.9844] }
 ];
 
 const REFERENCE_PRESETS = {
@@ -40,6 +46,7 @@ const REFERENCE_PRESETS = {
   mostoles: { group: "Municipios Comunidad de Madrid", label: "Móstoles", short: "Móstoles", latlng: [40.3223, -3.8650] },
   alcobendas: { group: "Municipios Comunidad de Madrid", label: "Alcobendas / S. S. de los Reyes", short: "Alcobendas", latlng: [40.5475, -3.6419] },
   las_rozas: { group: "Municipios Comunidad de Madrid", label: "Las Rozas / Majadahonda", short: "Las Rozas", latlng: [40.4929, -3.8737] },
+  villanueva: { group: "Municipios Comunidad de Madrid", label: "Villanueva de la Cañada (UAX)", short: "V. Cañada", latlng: [40.4475, -4.0052] },
   torrejon: { group: "Municipios Comunidad de Madrid", label: "Torrejón de Ardoz", short: "Torrejón", latlng: [40.4554, -3.4697] },
   fuenlabrada: { group: "Municipios Comunidad de Madrid", label: "Fuenlabrada", short: "Fuenlabrada", latlng: [40.2842, -3.7942] }
 };
@@ -48,21 +55,300 @@ const ZONE_COORDS = {
   moncloa: [40.4342, -3.7192],
   chamberi: [40.4395, -3.7025],
   centro: [40.4258, -3.7052],
+  salamanca: [40.4285, -3.6815],
+  tetuan: [40.4618, -3.6965],
+  chamartin: [40.4645, -3.6795],
   latina: [40.4136, -3.7262],
   retiro: [40.4068, -3.6745],
-  getafe: [40.3082, -3.7327]
+  vallecas: [40.3885, -3.6420],
+  vicalvaro: [40.4038, -3.6075],
+  carabanchel: [40.3878, -3.7335],
+  aravaca: [40.4488, -3.7845],
+  getafe: [40.3082, -3.7327],
+  leganes: [40.3302, -3.7675],
+  mostoles: [40.3285, -3.8725],
+  alcobendas: [40.5415, -3.6420],
+  alcala: [40.4832, -3.3685],
+  villanueva: [40.4475, -4.0052]
 };
 
 const ZONE_LABELS = {
   moncloa: "Moncloa · Argüelles",
   chamberi: "Chamberí · Ríos Rosas",
-  centro: "Centro · Malasaña",
+  centro: "Centro · Malasaña / Lavapiés",
+  salamanca: "Salamanca · Goya",
+  tetuan: "Tetuán · Cuatro Caminos",
+  chamartin: "Chamartín · Castellana",
   latina: "Latina · Puerta del Ángel",
   retiro: "Retiro · Pacífico",
-  getafe: "Getafe · Centro"
+  vallecas: "Vallecas · Puente / Villa",
+  vicalvaro: "Vicálvaro · Campus URJC",
+  carabanchel: "Carabanchel · Oporto",
+  aravaca: "Aravaca · Somosaguas",
+  getafe: "Getafe · Campus UC3M",
+  leganes: "Leganés · Campus UC3M",
+  mostoles: "Móstoles · Campus URJC",
+  alcobendas: "Alcobendas · Campus UAM",
+  alcala: "Alcalá de Henares · UAH",
+  villanueva: "Villanueva de la Cañada · UAX"
 };
 
-const INITIAL_LISTINGS = [
+const NEIGHBORHOOD_GUIDES = {
+  moncloa: {
+    name: "Moncloa · Argüelles",
+    avgPrice: 530,
+    airportMin: "35 min",
+    centerMin: "12 min",
+    campuses: "UCM, UPM, CEU, Nebrija, Comillas",
+    vibe_es: "El corazón universitario clásico de Madrid: calles seguras, parques (Parque del Oeste), cafeterías de estudio y conexión directa al campus.",
+    vibe_en: "Madrid's classic university district: safe tree-lined streets, Parque del Oeste, study cafés, and direct access to Ciudad Universitaria."
+  },
+  chamberi: {
+    name: "Chamberí",
+    avgPrice: 575,
+    airportMin: "30 min",
+    centerMin: "10 min",
+    campuses: "UAX Chamberí, Comillas, UPM Ind., The Valley, CUNEF",
+    vibe_es: "Barrio residencial muy valorado por locales e internacionales: plazas con terrazas, ambiente joven-tranquilo y excelente red de Metro.",
+    vibe_en: "Beloved residential neighborhood popular with both locals and expats: lively squares, safe streets, and unbeatable Metro links."
+  },
+  centro: {
+    name: "Centro · Malasaña / Lavapiés / Sol",
+    avgPrice: 540,
+    airportMin: "32 min",
+    centerMin: "5 min",
+    campuses: "Comillas, UC3M Puerta de Toledo, UCM",
+    vibe_es: "Vida cultural, cafeterías internacionales, museos y ocio a pie. Ideal si priorizas conocer gente y moverte caminando por el centro.",
+    vibe_en: "Walkable cultural heart of Madrid with indie cafés, international Erasmus life, museums, and quick Cercanías access from Sol/Atocha."
+  },
+  salamanca: {
+    name: "Salamanca · Goya / Lista",
+    avgPrice: 660,
+    airportMin: "22 min",
+    centerMin: "12 min",
+    campuses: "IE University, UPM Castellana, The Valley",
+    vibe_es: "Zona elegante, segura y muy bien conectada con el aeropuerto (bus exprés y Metro L4/L9). Popular entre estudiantes de máster y negocios.",
+    vibe_en: "Upscale, ultra-safe district with direct airport connections and boutiques. A favorite among Master's and business school students."
+  },
+  tetuan: {
+    name: "Tetuán · Cuatro Caminos",
+    avgPrice: 485,
+    airportMin: "25 min",
+    centerMin: "15 min",
+    campuses: "IE Tower, The Valley, UAM (L10), UPM/UCM",
+    vibe_es: "Equilibrio genial entre precio y ubicación: pegado a AZCA/Castellana y Plaza de Castilla, con supermercados y vida de barrio auténtica.",
+    vibe_en: "Great value next to the Castellana business corridor and Plaza de Castilla hub, with direct Metro L1/L10 links north and south."
+  },
+  chamartin: {
+    name: "Chamartín · Castellana Norte",
+    avgPrice: 590,
+    airportMin: "16 min",
+    centerMin: "14 min",
+    campuses: "IE Tower, The Valley, UAM Cantoblanco",
+    vibe_es: "Tranquilo, moderno y con conexión directa al aeropuerto T4 y a Cantoblanco vía Cercanías Chamartín y Metro L8/L10.",
+    vibe_en: "Calm, modern northern district with 15-min rail access to Airport T4, IE Tower, and UAM Cantoblanco via Chamartín station."
+  },
+  latina: {
+    name: "Latina · Puerta del Ángel / Madrid Río",
+    avgPrice: 460,
+    airportMin: "38 min",
+    centerMin: "12 min",
+    campuses: "UCM, UC3M Puerta de Toledo, UCM Somosaguas",
+    vibe_es: "Al otro lado de Madrid Río y Casa de Campo: alquileres más asequibles, ambiente creativo y a 10 min andando de Palacio Real.",
+    vibe_en: "Across Madrid Río park and Casa de Campo: more affordable rents, creative local vibe, and a 10-min walk from the Royal Palace."
+  },
+  retiro: {
+    name: "Retiro · Pacífico / Atocha",
+    avgPrice: 545,
+    airportMin: "28 min",
+    centerMin: "10 min",
+    campuses: "UC3M (vía Atocha), UPM Sur, UCM",
+    vibe_es: "Junto al Parque del Retiro y la estación de Atocha: ideal para hacer deporte, estudiar tranquilo y coger Cercanías hacia cualquier campus.",
+    vibe_en: "Next to Retiro Park and Atocha main station: peaceful green vibe with instant Cercanías trains to Getafe, Leganés, and Alcalá."
+  },
+  vallecas: {
+    name: "Vallecas · Puente / Villa",
+    avgPrice: 410,
+    airportMin: "30 min",
+    centerMin: "18 min",
+    campuses: "UPM Campus Sur, URJC Vicálvaro",
+    vibe_es: "Barrio obrero con gran vida local, precios muy competitivos y conexión directa por Metro L1 y Cercanías C-2/C-7 a Atocha.",
+    vibe_en: "Authentic, budget-friendly neighborhood with strong local life and direct Metro L1 + Cercanías C-2/C-7 links to Atocha."
+  },
+  vicalvaro: {
+    name: "Vicálvaro",
+    avgPrice: 420,
+    airportMin: "25 min",
+    centerMin: "22 min",
+    campuses: "URJC Campus Vicálvaro, UPM Sur",
+    vibe_es: "Entorno universitario tranquilo en el este de Madrid, con pisos amplios, Metro L9 y Cercanías directo a Atocha en 14 minutos.",
+    vibe_en: "Quiet eastern university district with spacious flats, Metro L9, and a 14-min Cercanías ride straight to Atocha."
+  },
+  carabanchel: {
+    name: "Carabanchel · Oporto / Vista Alegre",
+    avgPrice: 425,
+    airportMin: "40 min",
+    centerMin: "18 min",
+    campuses: "UC3M Puerta de Toledo, UCM (L6), UC3M Leganés",
+    vibe_es: "Zona emergente con estudios artísticos, precios contenidos y conexión circular rápida por Metro L5 y L6.",
+    vibe_en: "Up-and-coming artistic district with budget-friendly rooms and fast circular connections on Metro L5 and L6."
+  },
+  aravaca: {
+    name: "Aravaca · Somosaguas",
+    avgPrice: 515,
+    airportMin: "34 min",
+    centerMin: "18 min",
+    campuses: "UCM Somosaguas, ESIC, UCM Ciudad Univ.",
+    vibe_es: "Residencial, verde y muy tranquilo al oeste de Madrid, conectado en 10 min en Cercanías (C-7/C-10) a Príncipe Pío.",
+    vibe_en: "Green, peaceful western suburb ideal for Somosaguas campus, just 10 min by Cercanías C-7/C-10 to Príncipe Pío."
+  },
+  getafe: {
+    name: "Getafe · Campus UC3M",
+    avgPrice: 420,
+    airportMin: "42 min",
+    centerMin: "20 min (C-4)",
+    campuses: "UC3M Getafe, UC3M Leganés",
+    vibe_es: "Auténtica ciudad universitaria al sur de Madrid: todo a pie del campus UC3M, alquileres bajos y tren directo a Sol cada 5 min.",
+    vibe_en: "Vibrant student town south of Madrid: walk to UC3M Getafe, pay far less rent, and reach Sol in 20 min on Cercanías C-4."
+  },
+  leganes: {
+    name: "Leganés · Campus UC3M",
+    avgPrice: 410,
+    airportMin: "45 min",
+    centerMin: "22 min (C-5)",
+    campuses: "UC3M Ingeniería (Leganés), UC3M Getafe",
+    vibe_es: "Ideal para estudiantes de ingeniería de la UC3M: pisos luminosos, parques, ambiente tranquilo y Cercanías C-5 directo a Atocha.",
+    vibe_en: "Tailor-made for UC3M engineering students: bright flats, parks, low cost of living, and direct C-5 rail to Atocha."
+  },
+  mostoles: {
+    name: "Móstoles · Campus URJC",
+    avgPrice: 385,
+    airportMin: "48 min",
+    centerMin: "28 min (C-5)",
+    campuses: "URJC Campus Móstoles, Alcorcón",
+    vibe_es: "Precios de los más económicos de Madrid, ambiente universitario junto a URJC y estación Cercanías Móstoles-El Soto a un paso.",
+    vibe_en: "Some of Madrid's best student rents right beside URJC Móstoles, linked directly to central Madrid via Cercanías C-5."
+  },
+  alcobendas: {
+    name: "Alcobendas · S.S. Reyes",
+    avgPrice: 455,
+    airportMin: "22 min",
+    centerMin: "25 min (C-4a)",
+    campuses: "UAM Cantoblanco, Comillas Cantoblanco, IE",
+    vibe_es: "Zona moderna y segura al norte, a 1 parada de Cercanías de UAM Cantoblanco y con Metro L10 hacia Plaza Castilla.",
+    vibe_en: "Modern, safe northern area just one train stop from UAM Cantoblanco and connected to central Madrid via Metro L10."
+  },
+  alcala: {
+    name: "Alcalá de Henares",
+    avgPrice: 375,
+    airportMin: "30 min",
+    centerMin: "38 min (C-2/C-7)",
+    campuses: "UAH Alcalá de Henares",
+    vibe_es: "Ciudad Patrimonio de la Humanidad con vida 100% universitaria, tapeo económico, gran comunidad Erasmus y Cercanías directo a Atocha.",
+    vibe_en: "UNESCO historic university city with a huge Erasmus community, low rents, lively tapas culture, and direct C-2/C-7 trains to Atocha."
+  },
+  villanueva: {
+    name: "Villanueva de la Cañada",
+    avgPrice: 465,
+    airportMin: "45 min",
+    centerMin: "35 min (Bus 627)",
+    campuses: "UAX · Villanueva de la Cañada",
+    vibe_es: "Municipio universitario tranquilo, seguro y rodeado de chalets y parques junto al campus principal de la UAX, con bus directo (627) a Moncloa.",
+    vibe_en: "Safe, green university town right beside UAX's main campus, full of student chalets and shared flats with direct Bus 627 to Moncloa."
+  }
+};
+
+const MADRID_CHECKLIST_ITEMS = [
+  {
+    id: "abono",
+    intlOnly: false,
+    title_es: "Sacar el Abono Transporte Joven (20 €/mes)",
+    title_en: "Get the Youth Transit Card (€20/month)",
+    desc_es: "Si tienes menos de 26 años, cubre Metro, bus y Cercanías en TODA la Comunidad de Madrid (incl. Getafe, UAM y Alcalá).",
+    desc_en: "Under 26? Covers unlimited Metro, buses & Cercanías across all Madrid zones (including Getafe, UAM & Alcalá)."
+  },
+  {
+    id: "empadronamiento",
+    intlOnly: true,
+    title_es: "Pedir cita de Empadronamiento (Ayuntamiento)",
+    title_en: "Book your Empadronamiento appointment",
+    desc_es: "Necesitas tu contrato firmado en Roomie + pasaporte. Es obligatorio para tramitar NIE/TIE y sanidad.",
+    desc_en: "Bring your signed Roomie contract + passport. Mandatory step before applying for your TIE/NIE card."
+  },
+  {
+    id: "nietie",
+    intlOnly: true,
+    title_es: "Cita de toma de huellas (NIE / TIE estudiante)",
+    title_en: "Schedule NIE / TIE student residence card",
+    desc_es: "Resérvala dentro de los primeros 30 días tras aterrizar en Madrid con tu carta de admisión universitaria.",
+    desc_en: "Book within 30 days of landing in Madrid using your university acceptance letter and empadronamiento."
+  },
+  {
+    id: "esim",
+    intlOnly: true,
+    title_es: "Activar SIM / eSIM española y cuenta sin comisiones",
+    title_en: "Set up a Spanish eSIM & fee-free IBAN account",
+    desc_es: "Te facilitará recibir SMS de citas oficiales y pagar alquiler/fianza sin comisiones de cambio.",
+    desc_en: "Needed for Spanish government SMS codes and paying rent/deposit with zero FX fees."
+  },
+  {
+    id: "video_check",
+    intlOnly: false,
+    title_es: "Hacer videollamada o visita antes de pagar",
+    title_en: "Do a live video tour or visit before paying",
+    desc_es: "Usa el botón «Agendar videollamada» en Roomie y paga solo mediante reserva protegida (retención 24 h).",
+    desc_en: "Use Roomie's 'Schedule video tour' button and pay only via protected escrow (24h move-in hold)."
+  },
+  {
+    id: "insurance",
+    intlOnly: false,
+    title_es: "Revisar seguro médico / protección de fianza",
+    title_en: "Verify health coverage & deposit protection",
+    desc_es: "Comprueba tu Tarjeta Sanitaria Europea o seguro privado de visado y conserva fotos del estado del piso al entrar.",
+    desc_en: "Confirm your EHIC or visa health policy, and take move-in photos on day 1 to protect your deposit."
+  }
+];
+
+const PARTNER_ADS = {
+  es: {
+    tag: "Publicidad · Partner estudiante",
+    title: "Pack Llegada Madrid: eSIM 50GB + Cuenta IBAN + Seguro fianza (14 €/mes)",
+    description: "Sin permanencia, contratación 100% con pasaporte o DNI y protección de depósito para estudiantes locales e internacionales.",
+    cta: "Ver ventaja",
+    toast: "Ventaja partner activada: código ROOMIE-MADRID para eSIM, fibra y seguro de fianza."
+  },
+  en: {
+    tag: "Sponsored · Student Partner",
+    title: "Madrid Arrival Pack: 50GB eSIM + Spanish IBAN + Deposit Shield (€14/mo)",
+    description: "No lock-in contract, sign up with passport or EU ID, plus deposit protection for international & Erasmus students.",
+    cta: "Claim perk",
+    toast: "Partner perk unlocked: use code ROOMIE-MADRID for eSIM, fiber & deposit shield."
+  }
+};
+
+const PHOTO_POOL = [
+  "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1536376072261-38c75010e6c9?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1560185007-c5ca9d2c014d?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1501183638710-841dd1904471?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1560448075-bb485b067938?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1505691723518-36a5ac3be353?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=900&q=80"
+];
+
+const CORE_LISTINGS = [
   {
     id: 1,
     title: "Habitación luminosa en Moncloa",
@@ -76,34 +362,37 @@ const INITIAL_LISTINGS = [
     pro: true,
     bills: true,
     video: true,
+    empadronamiento: true,
+    bilingualContract: true,
+    englishHost: true,
+    noGuarantor: true,
+    languages: ["ES", "EN"],
+    houseEnv: "mixed",
+    smoking: "no",
     availabilityType: "now",
     minStayMonths: 5,
-    views: 342,
+    views: 148,
     inviteCode: "",
-    description: "Piso recién reformado a 4 minutos del metro Argüelles. Habitación exterior con escritorio amplio, luz natural toda la tarde y ambiente tranquilo para estudiar entre semana.",
+    description: "Piso recién reformado a 2 minutos del metro Argüelles. Habitación exterior con escritorio amplio, luz natural toda la tarde y ambiente tranquilo para estudiar entre semana.",
     specs: { size: "14 m²", bed: "Cama 135 cm", floor: "4ª planta ext.", available: "Disponible ya" },
-    conditions: { deposit: "1 mes de fianza", minStay: "5 meses (curso)", contract: "Contrato registrado", rules: "No fumar · Visitas moderadas" },
+    conditions: { deposit: "1 mes de fianza", minStay: "5 meses (curso)", contract: "Contrato bilingüe ES/EN · Empadronamiento", rules: "No fumar · Visitas moderadas" },
     amenities: ["Wi-Fi 1 Gb", "Escritorio estudio", "Lavavajillas", "Calefacción central", "Balcón"],
-    profile: { schedule: "early", cleanliness: "high", vibe: "balanced", pets: "ok" },
-    images: [
-      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=900&q=80"
-    ],
+    profile: { schedule: "early", cleanliness: "high", vibe: "balanced", pets: "ok", smoking: "no", houseEnv: "mixed", languages: ["ES", "EN"] },
+    images: [PHOTO_POOL[0], PHOTO_POOL[1], PHOTO_POOL[2]],
     markers: [40.4316, -3.7165],
-    host: { name: "Lucía Cano", initials: "LC", online: true, status: "En línea ahora", activity: "Última actividad: hace 2 min · 12 reseñas", response: "8 min", rating: "4.9" },
+    host: { name: "Lucía Cano", initials: "LC", online: true, status: "En línea ahora", activity: "Última actividad: hace 2 min · 12 reseñas · Habla ES/EN", response: "8 min", rating: "4.9" },
     reviews: [
       { name: "Inés R.", stay: "Curso 2025-26", text: "Piso muy cuidado, contrato claro desde el primer día y Lucía responde al momento.", rating: "5.0" },
       { name: "Carlos M.", stay: "Erasmus otoño", text: "Súper cerca de Ciudad Universitaria y convivencia muy respetuosa.", rating: "4.8" }
     ],
     mates: [
-      { initials: "LP", name: "Lola", info: "Derecho · UCM", age: 21, bio: "Estudiante de 4º de Derecho. Le gusta correr por el Parque del Oeste y mantener la cocina recogida.", tags: ["Madrugadora", "Orden alto", "Inglés / Español", "No fumadora"] },
+      { initials: "LP", name: "Lola", info: "Derecho · UCM", age: 21, bio: "Estudiante de 4º de Derecho. Le gusta correr por el Parque del Oeste y mantener la cocina recogida.", tags: ["Madrugadora", "Orden alto", "ES / EN", "No fumadora"] },
       { initials: "DK", name: "Dani", info: "Medicina · UCM", age: 22, bio: "Preparando exámenes entre semana, los viernes solemos cenar juntos en el salón.", tags: ["Tranquilo", "Cocina en casa", "Verificado"] }
     ]
   },
   {
     id: 2,
-    title: "Piso moderno junto al metro",
+    title: "Piso moderno junto al metro Ríos Rosas",
     zone: "chamberi",
     district: "Ríos Rosas · Madrid",
     price: 520,
@@ -114,27 +403,27 @@ const INITIAL_LISTINGS = [
     pro: false,
     bills: false,
     video: false,
-    availabilityType: "sept",
+    empadronamiento: true,
+    bilingualContract: false,
+    englishHost: true,
+    noGuarantor: false,
+    languages: ["ES", "EN"],
+    houseEnv: "local",
+    smoking: "outside",
+    availabilityType: "september",
     minStayMonths: 6,
-    views: 198,
+    views: 94,
     inviteCode: "",
     description: "Piso amplio en Chamberí con salón luminoso y dos baños completos. Ideal para quienes buscan cercanía a Castellana, IE o Ciudad Universitaria sin agobios.",
     specs: { size: "12 m²", bed: "Cama 105 cm", floor: "3ª planta", available: "1 de septiembre" },
-    conditions: { deposit: "1 mes de fianza", minStay: "6 meses", contract: "Contrato directo sin agencia", rules: "Gastos ~45 €/mes" },
+    conditions: { deposit: "1 mes de fianza", minStay: "6 meses", contract: "Contrato directo · Empadronamiento", rules: "Gastos ~45 €/mes" },
     amenities: ["Wi-Fi fibra", "2 baños", "Aire acondicionado", "Portero físico"],
-    profile: { schedule: "balanced", cleanliness: "medium", vibe: "social", pets: "ok" },
-    images: [
-      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=900&q=80"
-    ],
+    profile: { schedule: "balanced", cleanliness: "medium", vibe: "social", pets: "ok", smoking: "outside", houseEnv: "local", languages: ["ES", "EN"] },
+    images: [PHOTO_POOL[3], PHOTO_POOL[4]],
     markers: [40.4421, -3.7014],
     host: { name: "Marco Ruiz", initials: "MR", online: true, status: "Activo hoy", activity: "Última actividad: hace 18 min · Responde el 98%", response: "20 min", rating: "4.8" },
-    reviews: [
-      { name: "Nora G.", stay: "Máster 2025", text: "Buen ambiente y muy buena conexión en metro a la universidad.", rating: "4.8" }
-    ],
-    mates: [
-      { initials: "MR", name: "Marco", info: "Arquitectura · UPM", age: 23, bio: "Estudiante de último año. Le encanta el diseño, el café de especialidad y hacer planes de finde.", tags: ["Sociable", "Orden medio", "Cocina", "Verificado"] }
-    ]
+    reviews: [{ name: "Nora G.", stay: "Máster 2025", text: "Buen ambiente y muy buena conexión en metro a la universidad.", rating: "4.8" }],
+    mates: [{ initials: "MR", name: "Marco", info: "Arquitectura · UPM", age: 23, bio: "Estudiante de último año. Le encanta el diseño, el café de especialidad y hacer planes de finde.", tags: ["Sociable", "Orden medio", "ES / EN", "Verificado"] }]
   },
   {
     id: 3,
@@ -150,29 +439,32 @@ const INITIAL_LISTINGS = [
     sponsored: true,
     bills: true,
     video: true,
+    empadronamiento: true,
+    bilingualContract: true,
+    englishHost: true,
+    noGuarantor: true,
+    languages: ["ES", "EN", "FR"],
+    houseEnv: "international",
+    smoking: "no",
     availabilityType: "now",
     minStayMonths: 4,
-    views: 514,
+    views: 215,
     inviteCode: "",
     description: "Habitación con pequeño balcón a calle peatonal tranquila. Piso con terraza interior compartida, limpieza quincenal incluida y compañeros internacionales.",
     specs: { size: "13 m²", bed: "Cama 135 cm", floor: "2ª planta ext.", available: "Disponible ya" },
-    conditions: { deposit: "1 mes de fianza", minStay: "4 meses", contract: "Sin comisión de agencia", rules: "Limpieza zonas comunes incluida" },
+    conditions: { deposit: "1 mes de fianza", minStay: "4 meses", contract: "Contrato ES/EN · Sin aval español", rules: "Limpieza zonas comunes incluida" },
     amenities: ["Gastos incluidos", "Limpieza quincenal", "Terraza", "Cerradura propia", "Wi-Fi 1 Gb"],
-    profile: { schedule: "balanced", cleanliness: "high", vibe: "balanced", pets: "ok" },
-    images: [
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=900&q=80"
-    ],
+    profile: { schedule: "balanced", cleanliness: "high", vibe: "balanced", pets: "ok", smoking: "no", houseEnv: "international", languages: ["ES", "EN", "FR"] },
+    images: [PHOTO_POOL[5], PHOTO_POOL[6], PHOTO_POOL[7]],
     markers: [40.4265, -3.7048],
-    host: { name: "Sofía Méndez", initials: "SM", online: true, status: "En línea ahora", activity: "Host Pro verificada · Responde en minutos", response: "5 min", rating: "5.0" },
+    host: { name: "Sofía Méndez", initials: "SM", online: true, status: "En línea ahora", activity: "Host Pro verificada · Habla ES/EN/FR · Responde en minutos", response: "5 min", rating: "5.0" },
     reviews: [
       { name: "Lucía F.", stay: "Curso completo", text: "La casa transmite mucha calma y la terraza es un lujo en primavera.", rating: "5.0" },
       { name: "Pablo D.", stay: "Semestre", text: "Compañeros muy respetuosos y gastos 100% claros desde el principio.", rating: "4.9" }
     ],
     mates: [
-      { initials: "SM", name: "Sofía", info: "Marketing · The Valley", age: 23, bio: "Cursando programa digital, muy organizada con los turnos de limpieza.", tags: ["Equilibrada", "Orden alto", "Inglés B2", "Verificada"] },
-      { initials: "PA", name: "Pablo", info: "Cine · TAI", age: 22, bio: "Tranquilo entre semana, suele estudiar en biblioteca y cocinar los domingos.", tags: ["Creativo", "Sin mascotas", "Tranquilo"] }
+      { initials: "SM", name: "Sofía", info: "Marketing · The Valley", age: 23, bio: "Cursando programa digital, muy organizada con los turnos de limpieza.", tags: ["Equilibrada", "Orden alto", "ES / EN", "Verificada"] },
+      { initials: "PA", name: "Pablo", info: "Cine · TAI", age: 22, bio: "Tranquilo entre semana, suele estudiar en biblioteca y cocinar los domingos.", tags: ["Creativo", "Sin mascotas", "FR / ES"] }
     ]
   },
   {
@@ -188,27 +480,27 @@ const INITIAL_LISTINGS = [
     pro: false,
     bills: false,
     video: true,
+    empadronamiento: true,
+    bilingualContract: false,
+    englishHost: false,
+    noGuarantor: true,
+    languages: ["ES"],
+    houseEnv: "local",
+    smoking: "no",
     availabilityType: "now",
     minStayMonths: 6,
-    views: 164,
+    views: 76,
     inviteCode: "VALLEY24",
     description: "Piso privado de comunidad universitaria junto a Madrid Río. Buscamos a una tercera persona que valore el silencio de estudio. Código demo: VALLEY24.",
     specs: { size: "15 m²", bed: "Cama doble", floor: "Bajo dúplex", available: "Inmediata" },
-    conditions: { deposit: "390 € fianza", minStay: "6 meses", contract: "Subarriendo autorizado", rules: "Solo estudiantes verificados" },
+    conditions: { deposit: "390 € fianza", minStay: "6 meses", contract: "Subarriendo autorizado · Empadronamiento", rules: "Solo estudiantes verificados" },
     amenities: ["Patio privado", "Bicis guardadas", "Escritorio doble", "Calefacción gas"],
-    profile: { schedule: "early", cleanliness: "high", vibe: "quiet", pets: "no" },
-    images: [
-      "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=900&q=80"
-    ],
+    profile: { schedule: "early", cleanliness: "high", vibe: "quiet", pets: "no", smoking: "no", houseEnv: "local", languages: ["ES"] },
+    images: [PHOTO_POOL[8], PHOTO_POOL[9]],
     markers: [40.4131, -3.7267],
     host: { name: "Clara Soto", initials: "CS", online: false, status: "Activa ayer", activity: "Última actividad: hace 14 h · Cuenta verificada", response: "1 h", rating: "4.7" },
-    reviews: [
-      { name: "Marta V.", stay: "2025", text: "Entorno tranquilo, a 10 min andando del centro y muy buena comunicación.", rating: "4.7" }
-    ],
-    mates: [
-      { initials: "CS", name: "Clara", info: "Farmacia · UCM", age: 22, bio: "Le gusta leer, madrugar para ir al campus y mantener la casa sin ruido por las noches.", tags: ["Madrugadora", "Silencio estudio", "Orden alto"] }
-    ]
+    reviews: [{ name: "Marta V.", stay: "2025", text: "Entorno tranquilo, a 10 min andando del centro y muy buena comunicación.", rating: "4.7" }],
+    mates: [{ initials: "CS", name: "Clara", info: "Farmacia · UCM", age: 22, bio: "Le gusta leer, madrugar para ir al campus y mantener la casa sin ruido por las noches.", tags: ["Madrugadora", "Silencio estudio", "Orden alto"] }]
   },
   {
     id: 5,
@@ -223,24 +515,26 @@ const INITIAL_LISTINGS = [
     pro: true,
     bills: true,
     video: true,
+    empadronamiento: true,
+    bilingualContract: true,
+    englishHost: true,
+    noGuarantor: true,
+    languages: ["ES", "EN"],
+    houseEnv: "international",
+    smoking: "no",
     availabilityType: "now",
     minStayMonths: 5,
-    views: 289,
+    views: 162,
     inviteCode: "",
     description: "Opción perfecta si prefieres vivir sin compartir: estudio completo para ti solo a 6 minutos andando de UCM/UPM, con cocina equipada, baño propio y zona de estudio.",
     specs: { size: "32 m²", bed: "Cama 150 cm", floor: "5ª planta ascensor", available: "Disponible ya" },
-    conditions: { deposit: "1 mes de fianza", minStay: "5 meses", contract: "Contrato temporada legal", rules: "Todo incluido (luz, agua, wifi)" },
+    conditions: { deposit: "1 mes de fianza", minStay: "5 meses", contract: "Contrato ES/EN válido visado · Empadronamiento", rules: "Todo incluido (luz, agua, wifi)" },
     amenities: ["Uso individual", "Cocina propia", "Baño privado", "Gastos incluidos", "Aire acondicionado"],
-    profile: { schedule: "balanced", cleanliness: "high", vibe: "quiet", pets: "ok" },
-    images: [
-      "https://images.unsplash.com/photo-1536376072261-38c75010e6c9?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=900&q=80"
-    ],
+    profile: { schedule: "balanced", cleanliness: "high", vibe: "quiet", pets: "ok", smoking: "no", houseEnv: "international", languages: ["ES", "EN"] },
+    images: [PHOTO_POOL[10], PHOTO_POOL[11]],
     markers: [40.4335, -3.7142],
-    host: { name: "Hugo Vera", initials: "HV", online: true, status: "En línea ahora", activity: "Host Pro · 18 alquileres verificados", response: "12 min", rating: "4.9" },
-    reviews: [
-      { name: "Elena T.", stay: "Máster 2025-26", text: "Buscaba no compartir piso y fue todo rapidísimo y sin sorpresas en las facturas.", rating: "4.9" }
-    ],
+    host: { name: "Hugo Vera", initials: "HV", online: true, status: "En línea ahora", activity: "Host Pro · 18 alquileres verificados · Habla inglés", response: "12 min", rating: "4.9" },
+    reviews: [{ name: "Elena T.", stay: "Máster 2025-26", text: "Buscaba no compartir piso y fue todo rapidísimo y sin sorpresas en las facturas.", rating: "4.9" }],
     mates: []
   },
   {
@@ -256,26 +550,28 @@ const INITIAL_LISTINGS = [
     pro: false,
     bills: true,
     video: false,
-    availabilityType: "sept",
+    empadronamiento: true,
+    bilingualContract: true,
+    englishHost: true,
+    noGuarantor: false,
+    languages: ["ES", "EN"],
+    houseEnv: "mixed",
+    smoking: "no",
+    availabilityType: "september",
     minStayMonths: 9,
-    views: 152,
+    views: 109,
     inviteCode: "",
     description: "Habitación grande con ventanal a avenida arbolada. A un paso de Islas Filipinas y Quevedo, perfecta para estudiantes de posgrado o últimos cursos.",
     specs: { size: "16 m²", bed: "Cama 135 cm", floor: "6ª planta", available: "15 de agosto" },
-    conditions: { deposit: "1 mes de fianza", minStay: "9 meses", contract: "Empadronamiento posible", rules: "Gastos incluidos hasta tope" },
+    conditions: { deposit: "1 mes de fianza", minStay: "9 meses", contract: "Empadronamiento garantizado · ES/EN", rules: "Gastos incluidos hasta tope" },
     amenities: ["Gastos incluidos", "Vestidor", "Ascensor", "Gimnasio cercano"],
-    profile: { schedule: "early", cleanliness: "high", vibe: "balanced", pets: "no" },
-    images: [
-      "https://images.unsplash.com/photo-1560185007-c5ca9d2c014d?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=900&q=80"
-    ],
+    profile: { schedule: "early", cleanliness: "high", vibe: "balanced", pets: "no", smoking: "no", houseEnv: "mixed", languages: ["ES", "EN"] },
+    images: [PHOTO_POOL[12], PHOTO_POOL[13]],
     markers: [40.4392, -3.7108],
     host: { name: "Hugo Vera", initials: "HV", online: true, status: "En línea · responde en 12 min", activity: "Última actividad: hace 10 min", response: "12 min", rating: "4.8" },
-    reviews: [
-      { name: "Elena R.", stay: "2025", text: "Muy luminosa y a poca distancia del campus de Moncloa.", rating: "4.8" }
-    ],
+    reviews: [{ name: "Elena R.", stay: "2025", text: "Muy luminosa y a poca distancia del campus de Moncloa.", rating: "4.8" }],
     mates: [
-      { initials: "HV", name: "Hugo", info: "Economía · CUNEF", age: 23, bio: "Deportista, madrugador y muy ordenado en la cocina.", tags: ["Deporte", "Madrugador", "Sin mascotas"] },
+      { initials: "HV", name: "Hugo", info: "Economía · CUNEF", age: 23, bio: "Deportista, madrugador y muy ordenado en la cocina.", tags: ["Deporte", "Madrugador", "ES / EN"] },
       { initials: "AL", name: "Álvaro", info: "Teleco · UPM", age: 22, bio: "Aficionado a la música y la montaña.", tags: ["Orden alto", "Equilibrado"] }
     ]
   },
@@ -292,27 +588,27 @@ const INITIAL_LISTINGS = [
     pro: false,
     bills: false,
     video: true,
+    empadronamiento: false,
+    bilingualContract: false,
+    englishHost: true,
+    noGuarantor: true,
+    languages: ["ES", "EN", "IT"],
+    houseEnv: "international",
+    smoking: "outside",
     availabilityType: "now",
     minStayMonths: 3,
-    views: 211,
+    views: 88,
     inviteCode: "",
     description: "Espacio diáfano con techos altos y zona común amplia. Muy bien conectado con Atocha, Cercanías hacia UC3M Getafe/Leganés y Puerta de Toledo.",
     specs: { size: "13 m²", bed: "Cama 120 cm", floor: "1ª planta", available: "Disponible ya" },
-    conditions: { deposit: "1 mes de fianza", minStay: "3 meses", contract: "Flexible por meses", rules: "Se aceptan mascotas pequeñas" },
+    conditions: { deposit: "1 mes de fianza", minStay: "3 meses", contract: "Flexible por meses · Sin aval ES", rules: "Se aceptan mascotas pequeñas" },
     amenities: ["Acepta mascotas", "Cercanías Atocha", "Proyector salón", "Bici parking"],
-    profile: { schedule: "night", cleanliness: "relaxed", vibe: "social", pets: "ok" },
-    images: [
-      "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1501183638710-841dd1904471?auto=format&fit=crop&w=900&q=80"
-    ],
+    profile: { schedule: "night", cleanliness: "relaxed", vibe: "social", pets: "ok", smoking: "outside", houseEnv: "international", languages: ["ES", "EN", "IT"] },
+    images: [PHOTO_POOL[4], PHOTO_POOL[14]],
     markers: [40.4088, -3.7005],
-    host: { name: "Sara León", initials: "SL", online: false, status: "Activa hoy", activity: "Última actividad: hace 3 h", response: "35 min", rating: "4.6" },
-    reviews: [
-      { name: "Leo P.", stay: "Primavera 2025", text: "Espacio original y un barrio con mucha vida y conexión rápida a Atocha.", rating: "4.6" }
-    ],
-    mates: [
-      { initials: "SL", name: "Sara", info: "Bellas Artes · UCM", age: 22, bio: "Suele estudiar y pintar por las tardes-noches. Ambiente muy abierto.", tags: ["Nocturna", "Pet friendly", "Sociable"] }
-    ]
+    host: { name: "Sara León", initials: "SL", online: false, status: "Activa hoy", activity: "Última actividad: hace 3 h · Habla EN/IT", response: "35 min", rating: "4.6" },
+    reviews: [{ name: "Leo P.", stay: "Primavera 2025", text: "Espacio original y un barrio con mucha vida y conexión rápida a Atocha.", rating: "4.6" }],
+    mates: [{ initials: "SL", name: "Sara", info: "Bellas Artes · UCM", age: 22, bio: "Suele estudiar y pintar por las tardes-noches. Ambiente muy abierto.", tags: ["Nocturna", "Pet friendly", "ES / EN / IT"] }]
   },
   {
     id: 8,
@@ -327,27 +623,27 @@ const INITIAL_LISTINGS = [
     pro: true,
     bills: true,
     video: true,
-    availabilityType: "sept",
+    empadronamiento: true,
+    bilingualContract: true,
+    englishHost: true,
+    noGuarantor: true,
+    languages: ["ES", "EN", "FR"],
+    houseEnv: "international",
+    smoking: "no",
+    availabilityType: "september",
     minStayMonths: 5,
-    views: 245,
+    views: 132,
     inviteCode: "VALLEY24",
     description: "Piso privado recomendado por antiguos alumnos de intercambio. A 5 minutos de Conde de Casal y Metro Pacífico. Código demo: VALLEY24.",
     specs: { size: "14 m²", bed: "Cama 135 cm", floor: "4ª planta", available: "1 de septiembre" },
-    conditions: { deposit: "1 mes", minStay: "5 meses", contract: "Contrato bilingüe ES/EN", rules: "Gastos y wifi incluidos" },
+    conditions: { deposit: "1 mes", minStay: "5 meses", contract: "Contrato bilingüe ES/EN · Empadronamiento", rules: "Gastos y wifi incluidos" },
     amenities: ["Gastos incluidos", "Contrato bilingüe", "Cerca del Retiro", "Aire acondicionado"],
-    profile: { schedule: "balanced", cleanliness: "high", vibe: "balanced", pets: "no" },
-    images: [
-      "https://images.unsplash.com/photo-1560448075-bb485b067938?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80"
-    ],
+    profile: { schedule: "balanced", cleanliness: "high", vibe: "balanced", pets: "no", smoking: "no", houseEnv: "international", languages: ["ES", "EN", "FR"] },
+    images: [PHOTO_POOL[15], PHOTO_POOL[1]],
     markers: [40.4059, -3.6752],
-    host: { name: "Mateo Gil", initials: "MG", online: true, status: "Activo hoy", activity: "Host Pro · Responde en 15 min", response: "15 min", rating: "4.9" },
-    reviews: [
-      { name: "Claire B.", stay: "Erasmus 2025", text: "Ideal cuando llegas sin conocer Madrid. Todo facilísimo y seguro.", rating: "5.0" }
-    ],
-    mates: [
-      { initials: "MG", name: "Mateo", info: "ADE · UC3M", age: 22, bio: "Muy organizado, le gusta salir a correr por El Retiro.", tags: ["Orden alto", "Bilingüe", "Verificado"] }
-    ]
+    host: { name: "Mateo Gil", initials: "MG", online: true, status: "Activo hoy", activity: "Host Pro · Responde en 15 min · Habla ES/EN", response: "15 min", rating: "4.9" },
+    reviews: [{ name: "Claire B.", stay: "Erasmus 2025", text: "Ideal cuando llegas sin conocer Madrid. Todo facilísimo y seguro.", rating: "5.0" }],
+    mates: [{ initials: "MG", name: "Mateo", info: "ADE · UC3M", age: 22, bio: "Muy organizado, le gusta salir a correr por El Retiro.", tags: ["Orden alto", "ES / EN", "Verificado"] }]
   },
   {
     id: 9,
@@ -362,30 +658,32 @@ const INITIAL_LISTINGS = [
     pro: false,
     bills: false,
     video: false,
+    empadronamiento: true,
+    bilingualContract: true,
+    englishHost: true,
+    noGuarantor: true,
+    languages: ["ES", "EN"],
+    houseEnv: "mixed",
+    smoking: "no",
     availabilityType: "now",
     minStayMonths: 6,
-    views: 175,
+    views: 91,
     inviteCode: "",
     description: "Apartamento de 1 dormitorio independiente para vivir sin compartir, a 7 minutos andando del campus de Getafe de la UC3M y a 3 min de Cercanías.",
     specs: { size: "38 m²", bed: "Dormitorio independiente", floor: "2ª planta", available: "Disponible ya" },
-    conditions: { deposit: "1 mes de fianza", minStay: "6 meses", contract: "Seguro de inquilino incluido", rules: "Sin comisiones de agencia" },
+    conditions: { deposit: "1 mes de fianza", minStay: "6 meses", contract: "Contrato ES/EN · Empadronamiento", rules: "Sin comisiones de agencia" },
     amenities: ["Sin compartir", "Dormitorio aparte", "Cocina equipada", "Cerca UC3M"],
-    profile: { schedule: "balanced", cleanliness: "high", vibe: "quiet", pets: "ok" },
-    images: [
-      "https://images.unsplash.com/photo-1505691723518-36a5ac3be353?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=900&q=80"
-    ],
+    profile: { schedule: "balanced", cleanliness: "high", vibe: "quiet", pets: "ok", smoking: "no", houseEnv: "mixed", languages: ["ES", "EN"] },
+    images: [PHOTO_POOL[16], PHOTO_POOL[17]],
     markers: [40.3125, -3.7294],
     host: { name: "Carmen Navarro", initials: "CN", online: true, status: "En línea ahora", activity: "Última actividad: hace 6 min · Propietaria directa", response: "10 min", rating: "4.9" },
-    reviews: [
-      { name: "Raúl S.", stay: "Curso 2025-26", text: "Perfecto para estar a 5 minutos de la UC3M sin tener que compartir.", rating: "4.9" }
-    ],
+    reviews: [{ name: "Raúl S.", stay: "Curso 2025-26", text: "Perfecto para estar a 5 minutos de la UC3M sin tener que compartir.", rating: "4.9" }],
     mates: []
   },
   {
     id: 10,
     title: "Habitación tranquila en Tetuán / Plaza Castilla",
-    zone: "chamberi",
+    zone: "tetuan",
     district: "Tetuán · Madrid",
     price: 445,
     housingType: "shared",
@@ -395,32 +693,32 @@ const INITIAL_LISTINGS = [
     pro: false,
     bills: true,
     video: true,
+    empadronamiento: true,
+    bilingualContract: true,
+    englishHost: true,
+    noGuarantor: true,
+    languages: ["ES", "EN"],
+    houseEnv: "mixed",
+    smoking: "no",
     availabilityType: "now",
     minStayMonths: 4,
-    views: 186,
+    views: 118,
     inviteCode: "",
     description: "Excelente conexión directa por Metro Línea 10 y bus a UAM Cantoblanco e IE Tower. Piso luminoso, económico y con gastos incluidos.",
     specs: { size: "11 m²", bed: "Cama 105 cm", floor: "3ª planta ext.", available: "Disponible ya" },
-    conditions: { deposit: "1 mes", minStay: "4 meses", contract: "Contrato estudiante", rules: "Gastos incluidos" },
+    conditions: { deposit: "1 mes", minStay: "4 meses", contract: "Contrato estudiante ES/EN · Empadronamiento", rules: "Gastos incluidos" },
     amenities: ["Gastos incluidos", "Metro L1/L10", "Escritorio amplio", "Lavadora-secadora"],
-    profile: { schedule: "early", cleanliness: "medium", vibe: "balanced", pets: "ok" },
-    images: [
-      "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80"
-    ],
+    profile: { schedule: "early", cleanliness: "medium", vibe: "balanced", pets: "ok", smoking: "no", houseEnv: "mixed", languages: ["ES", "EN"] },
+    images: [PHOTO_POOL[18], PHOTO_POOL[0]],
     markers: [40.4658, -3.6902],
     host: { name: "Diego Paredes", initials: "DP", online: false, status: "Activo hoy", activity: "Última actividad: hace 45 min", response: "25 min", rating: "4.7" },
-    reviews: [
-      { name: "Andrés L.", stay: "Semestre", text: "Muy cómodo para subir a Cantoblanco por la mañana sin perder tiempo.", rating: "4.7" }
-    ],
-    mates: [
-      { initials: "DP", name: "Diego", info: "Física · UAM", age: 21, bio: "Sube a Cantoblanco cada mañana, tranquilo y aficionado al ajedrez.", tags: ["Madrugador", "Estudio", "Orden medio"] }
-    ]
+    reviews: [{ name: "Andrés L.", stay: "Semestre", text: "Muy cómodo para subir a Cantoblanco por la mañana sin perder tiempo.", rating: "4.7" }],
+    mates: [{ initials: "DP", name: "Diego", info: "Física · UAM", age: 21, bio: "Sube a Cantoblanco cada mañana, tranquilo y aficionado al ajedrez.", tags: ["Madrugador", "Estudio", "ES / EN"] }]
   },
   {
     id: 11,
     title: "Habitación luminosa en Alcobendas · UAM",
-    zone: "chamberi",
+    zone: "alcobendas",
     district: "Alcobendas · Norte de Madrid",
     price: 410,
     housingType: "shared",
@@ -430,32 +728,32 @@ const INITIAL_LISTINGS = [
     pro: false,
     bills: true,
     video: false,
+    empadronamiento: true,
+    bilingualContract: false,
+    englishHost: false,
+    noGuarantor: true,
+    languages: ["ES"],
+    houseEnv: "local",
+    smoking: "no",
     availabilityType: "now",
     minStayMonths: 5,
-    views: 134,
+    views: 73,
     inviteCode: "",
     description: "Piso amplio en zona tranquila de Alcobendas, a 8 minutos en Cercanías o bus de UAM Cantoblanco y 20 minutos de Plaza Castilla.",
     specs: { size: "13 m²", bed: "Cama 135 cm", floor: "2ª planta", available: "Disponible ya" },
-    conditions: { deposit: "1 mes de fianza", minStay: "5 meses", contract: "Contrato estudiante", rules: "Gastos incluidos" },
+    conditions: { deposit: "1 mes de fianza", minStay: "5 meses", contract: "Contrato estudiante · Empadronamiento", rules: "Gastos incluidos" },
     amenities: ["Gastos incluidos", "Cerca UAM", "Terraza", "Wi-Fi fibra"],
-    profile: { schedule: "early", cleanliness: "high", vibe: "quiet", pets: "ok" },
-    images: [
-      "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=900&q=80"
-    ],
+    profile: { schedule: "early", cleanliness: "high", vibe: "quiet", pets: "ok", smoking: "no", houseEnv: "local", languages: ["ES"] },
+    images: [PHOTO_POOL[6], PHOTO_POOL[9]],
     markers: [40.5415, -3.6420],
     host: { name: "Beatriz Soler", initials: "BS", online: true, status: "Activa hoy", activity: "Última actividad: hace 15 min · Propietaria verificada", response: "15 min", rating: "4.8" },
-    reviews: [
-      { name: "Lucía G.", stay: "Curso 2025-26", text: "Perfecto para estudiar en la Autónoma sin pagar precios del centro.", rating: "4.8" }
-    ],
-    mates: [
-      { initials: "BS", name: "Beatriz", info: "Biología · UAM", age: 21, bio: "Tranquila entre semana y muy ordenada.", tags: ["Madrugadora", "Orden alto", "Verificada"] }
-    ]
+    reviews: [{ name: "Lucía G.", stay: "Curso 2025-26", text: "Perfecto para estudiar en la Autónoma sin pagar precios del centro.", rating: "4.8" }],
+    mates: [{ initials: "BS", name: "Beatriz", info: "Biología · UAM", age: 21, bio: "Tranquila entre semana y muy ordenada.", tags: ["Madrugadora", "Orden alto", "Verificada"] }]
   },
   {
     id: 12,
     title: "Piso compartido junto al campus · Alcalá",
-    zone: "retiro",
+    zone: "alcala",
     district: "Alcalá de Henares · UAH",
     price: 365,
     housingType: "shared",
@@ -465,28 +763,177 @@ const INITIAL_LISTINGS = [
     pro: false,
     bills: false,
     video: true,
+    empadronamiento: true,
+    bilingualContract: true,
+    englishHost: true,
+    noGuarantor: true,
+    languages: ["ES", "EN"],
+    houseEnv: "international",
+    smoking: "no",
     availabilityType: "now",
     minStayMonths: 6,
-    views: 162,
+    views: 112,
     inviteCode: "",
     description: "Habitación amplia en el casco histórico de Alcalá de Henares, a pie de las facultades de la UAH y a 6 minutos de Cercanías C-2/C-7 hacia Atocha.",
     specs: { size: "15 m²", bed: "Cama 135 cm", floor: "1ª planta ext.", available: "Disponible ya" },
-    conditions: { deposit: "1 mes de fianza", minStay: "6 meses", contract: "Sin comisión de agencia", rules: "Gastos ~35 €/mes" },
+    conditions: { deposit: "1 mes de fianza", minStay: "6 meses", contract: "Contrato ES/EN · Empadronamiento", rules: "Gastos ~35 €/mes" },
     amenities: ["Centro Alcalá", "Cercanías C-2", "Escritorio doble", "Patio interior"],
-    profile: { schedule: "balanced", cleanliness: "medium", vibe: "balanced", pets: "ok" },
-    images: [
-      "https://images.unsplash.com/photo-1501183638710-841dd1904471?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=900&q=80"
-    ],
+    profile: { schedule: "balanced", cleanliness: "medium", vibe: "balanced", pets: "ok", smoking: "no", houseEnv: "international", languages: ["ES", "EN"] },
+    images: [PHOTO_POOL[14], PHOTO_POOL[11]],
     markers: [40.4832, -3.3685],
     host: { name: "Javier Mora", initials: "JM", online: true, status: "En línea ahora", activity: "Última actividad: hace 5 min · 9 reseñas", response: "10 min", rating: "4.9" },
-    reviews: [
-      { name: "Sergio P.", stay: "Curso 2025", text: "Económico, amplio y al lado de todas las facultades de Alcalá.", rating: "4.9" }
-    ],
-    mates: [
-      { initials: "JM", name: "Javier", info: "Historia · UAH", age: 22, bio: "Buen ambiente y piso muy espacioso.", tags: ["Equilibrado", "Verificado"] }
-    ]
+    reviews: [{ name: "Sergio P.", stay: "Curso 2025", text: "Económico, amplio y al lado de todas las facultades de Alcalá.", rating: "4.9" }],
+    mates: [{ initials: "JM", name: "Javier", info: "Historia · UAH", age: 22, bio: "Buen ambiente y piso muy espacioso.", tags: ["Equilibrado", "ES / EN", "Verificado"] }]
   }
+];
+
+/* 32 Additional Diverse Listings across all Madrid districts & university towns (Total: 44 listings) */
+const EXTRA_LISTING_SEEDS = [
+  { id: 13, title: "Habitación Erasmus soleada en Guzmán el Bueno", zone: "moncloa", district: "Guzmán el Bueno · Moncloa", price: 510, type: "shared", mates: 3, coords: [40.4455, -3.7128], bills: true, video: true, pub: true, pro: true, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN", "DE"], env: "international", smoke: "no", avail: "now", stay: 4, size: "14 m²", host: "Laura Vidal", uni: "UCM", desc: "A 8 min andando de Ciudad Universitaria y 2 min de Metro L6/L7. Piso internacional muy cuidado con contrato en inglés y español." },
+  { id: 14, title: "Estudio luminoso junto al Parque del Oeste", zone: "moncloa", district: "Princesa · Moncloa", price: 820, type: "solo", mates: 0, coords: [40.4310, -3.7208], bills: true, video: true, pub: true, pro: true, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "international", smoke: "no", avail: "september", stay: 9, size: "35 m²", host: "Daniel Ortiz", uni: "Nebrija", desc: "Estudio recién amueblado para 1 estudiante frente al Parque del Oeste, ideal para Nebrija, ICADE o UCM. Acepta carta de admisión sin aval." },
+  { id: 15, title: "Habitación tranquila en Islas Filipinas", zone: "chamberi", district: "Gaztambide · Chamberí", price: 545, type: "shared", mates: 3, coords: [40.4374, -3.7140], bills: false, video: true, pub: true, pro: false, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "mixed", smoke: "no", avail: "now", stay: 5, size: "13 m²", host: "Paula Romero", uni: "CEU", desc: "Piso estudiantil clásico en Gaztambide con terraza acristalada y salón amplio. Convivencia mixta entre estudiantes locales y Erasmus." },
+  { id: 16, title: "Ático compartido junto a Bilbao y Quevedo", zone: "chamberi", district: "Trafalgar · Chamberí", price: 640, type: "shared", mates: 2, coords: [40.4318, -3.7034], bills: true, video: true, pub: true, pro: true, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN", "FR"], env: "international", smoke: "no", avail: "now", stay: 4, size: "15 m²", host: "Camille Laurent", uni: "Comillas", desc: "Ático con terraza soleada en el corazón de Trafalgar. Ideal para prácticas en Madrid o intercambio en ICADE/The Valley." },
+  { id: 17, title: "Estudio de diseño en Alonso Martínez", zone: "chamberi", district: "Almagro · Chamberí", price: 890, type: "solo", mates: 0, coords: [40.4288, -3.6948], bills: true, video: true, pub: false, pro: true, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "international", smoke: "no", avail: "september", stay: 9, size: "34 m²", host: "Ignacio Prieto", uni: "IE", desc: "Estudio boutique silencioso a 1 min de Metro L4/L5/L10. Acceso privado con código VALLEY24. Todo incluido." },
+  { id: 18, title: "Habitación económica en Chueca / Tribunal", zone: "centro", district: "Justicia · Chueca", price: 560, type: "shared", mates: 3, coords: [40.4235, -3.6972], bills: true, video: false, pub: true, pro: false, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN", "IT"], env: "international", smoke: "outside", avail: "now", stay: 5, size: "12 m²", host: "Matteo Rossi", uni: "The Valley", desc: "Piso vibrante en Justicia con 3 estudiantes de máster internacionales. Fibra 1Gb, aire acondicionado y limpieza semanal." },
+  { id: 19, title: "Habitación exterior junto a Ópera y Sol", zone: "centro", district: "Palacio · Centro", price: 590, type: "shared", mates: 2, coords: [40.4176, -3.7082], bills: true, video: true, pub: true, pro: true, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "mixed", smoke: "no", avail: "now", stay: 4, size: "14 m²", host: "Elena Blanco", uni: "UCM", desc: "Balcón a calle histórica a 2 min de Metro Ópera y Cercanías Sol. Perfecto para llegar por primera vez a Madrid." },
+  { id: 20, title: "Habitación con baño propio en La Latina", zone: "centro", district: "La Latina · Centro", price: 575, type: "shared", mates: 2, coords: [40.4116, -3.7098], bills: false, video: true, pub: true, pro: false, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN", "PT"], env: "mixed", smoke: "no", avail: "now", stay: 5, size: "16 m²", host: "Tiago Silva", uni: "UC3M Mad.", desc: "Suite estudiantil con baño privado a 5 min andando de UC3M Puerta de Toledo. Cocina recién equipada y empadronamiento incluido." },
+  { id: 21, title: "Estudio acogedor en Embajadores / Atocha", zone: "centro", district: "Embajadores · Centro", price: 735, type: "solo", mates: 0, coords: [40.4055, -3.7018], bills: true, video: true, pub: true, pro: false, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "international", smoke: "no", avail: "now", stay: 4, size: "29 m²", host: "Marta Calvo", uni: "UC3M", desc: "Estudio práctico a 2 min de Cercanías Embajadores y Metro L3. Ideal para estudiantes internacionales de UC3M o prácticas en el centro." },
+  { id: 22, title: "Habitación luminosa en Goya · IE / Retiro", zone: "salamanca", district: "Goya · Salamanca", price: 670, type: "shared", mates: 3, coords: [40.4252, -3.6752], bills: true, video: true, pub: true, pro: true, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "international", smoke: "no", avail: "now", stay: 5, size: "15 m²", host: "Andrea Márquez", uni: "IE", desc: "Piso elegante en calle tranquila de Goya, muy cerca de IE María de Molina y Parque del Retiro. Acepta reserva desde el extranjero." },
+  { id: 23, title: "Estudio ejecutivo para posgrado en Lista", zone: "salamanca", district: "Lista · Salamanca", price: 940, type: "solo", mates: 0, coords: [40.4302, -3.6758], bills: true, video: true, pub: true, pro: true, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN", "FR"], env: "international", smoke: "no", avail: "september", stay: 9, size: "38 m²", host: "Álvaro Mendoza", uni: "IE", desc: "Apartamento individual premium a 3 min de Diego de León y Metro Lista. Portero 24h, contrato bilingüe válido para visado." },
+  { id: 24, title: "Habitación amplia junto a Diego de León", zone: "salamanca", district: "Guindalera · Salamanca", price: 585, type: "shared", mates: 3, coords: [40.4352, -3.6730], bills: false, video: false, pub: true, pro: false, emp: true, bil: true, en: true, nog: false, langs: ["ES", "EN"], env: "mixed", smoke: "no", avail: "september", stay: 9, size: "13 m²", host: "Rocío Salas", uni: "UPM Ind.", desc: "Conexión imbatible con Metro L4/L5/L6 y Av. América (bus directo al aeropuerto). Piso ordenado de estudiantes de máster." },
+  { id: 25, title: "Habitación céntrica en Cuatro Caminos", zone: "tetuan", district: "Cuatro Caminos · Tetuán", price: 470, type: "shared", mates: 3, coords: [40.4480, -3.7026], bills: true, video: true, pub: true, pro: true, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "mixed", smoke: "no", avail: "now", stay: 4, size: "12 m²", host: "Raquel Díaz", uni: "The Valley", desc: "A 10 min andando de The Valley y Nuevos Ministerios, con Metro L1/L2/L6 en la esquina. Ideal para bootcamp o Erasmus." },
+  { id: 26, title: "Piso joven junto a Estrecho y Francos Rodríguez", zone: "tetuan", district: "Bellas Vistas · Tetuán", price: 435, type: "shared", mates: 4, coords: [40.4548, -3.7062], bills: false, video: false, pub: true, pro: false, emp: true, bil: false, en: false, nog: true, langs: ["ES"], env: "local", smoke: "outside", avail: "now", stay: 6, size: "11 m²", host: "Jorge Benítez", uni: "CUNEF", desc: "Piso reformado muy económico cerca de Ciudad Universitaria y CUNEF. Ideal si quieres practicar español con compañeros locales." },
+  { id: 27, title: "Estudio recién estrenado en Valdeacederas", zone: "tetuan", district: "Tetuán Norte · Madrid", price: 710, type: "solo", mates: 0, coords: [40.4642, -3.6948], bills: true, video: true, pub: true, pro: false, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "international", smoke: "no", avail: "now", stay: 5, size: "30 m²", host: "Nuria Campos", uni: "IE Tower", desc: "Estudio privado a 12 min andando de IE Tower y Plaza de Castilla. Fibra 1Gb, aire acondicionado y sin comisiones." },
+  { id: 28, title: "Habitación moderna junto a IE Tower y Begoña", zone: "chamartin", district: "Castilla · Chamartín", price: 620, type: "shared", mates: 2, coords: [40.4768, -3.6852], bills: true, video: true, pub: true, pro: true, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN", "DE"], env: "international", smoke: "no", avail: "now", stay: 5, size: "15 m²", host: "Lukas Weber", uni: "IE Tower", desc: "A 4 minutos a pie de IE Tower y a 6 min de Cercanías Chamartín (conexión directa Aeropuerto T4 y UAM). Empadronamiento y contrato EN." },
+  { id: 29, title: "Habitación con piscina en Nuevos Ministerios / Bernabéu", zone: "chamartin", district: "Hispanoamérica · Chamartín", price: 595, type: "shared", mates: 3, coords: [40.4534, -3.6868], bills: true, video: true, pub: false, pro: true, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "mixed", smoke: "no", avail: "september", stay: 9, size: "14 m²", host: "Patricia Rey", uni: "The Valley", desc: "Urbanización cerrada con piscina y portero, a 6 min de The Valley y Metro L8/L10. Piso privado verificado (código VALLEY24)." },
+  { id: 30, title: "Estudio soleado junto a Chamartín Estación", zone: "chamartin", district: "Chamartín · Madrid", price: 790, type: "solo", mates: 0, coords: [40.4712, -3.6805], bills: false, video: true, pub: true, pro: false, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "international", smoke: "no", avail: "now", stay: 4, size: "33 m²", host: "Fernando Lara", uni: "UAM", desc: "Ideal para estudiantes de UAM Cantoblanco o máster en Castellana: bajas al Cercanías en 3 min y llegas a la facultad en 10 min." },
+  { id: 31, title: "Habitación con vistas a Madrid Río", zone: "latina", district: "Puerta del Ángel · Latina", price: 425, type: "shared", mates: 3, coords: [40.4148, -3.7248], bills: true, video: false, pub: true, pro: false, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "mixed", smoke: "no", avail: "now", stay: 4, size: "12 m²", host: "Cristina León", uni: "UCM", desc: "A 2 min de Metro Puerta del Ángel (L6 directa a Ciudad Universitaria) y al lado del paseo de Madrid Río." },
+  { id: 32, title: "Piso amplio y barato junto a Metro Lucero", zone: "latina", district: "Lucero · Latina", price: 385, type: "shared", mates: 3, coords: [40.4062, -3.7445], bills: false, video: true, pub: true, pro: false, emp: true, bil: false, en: false, nog: true, langs: ["ES"], env: "local", smoke: "no", avail: "now", stay: 5, size: "13 m²", host: "Rubén Morales", uni: "UCM", desc: "Habitación tranquila a 2 min de la L6 circular (12 min directos a Moncloa y Ciudad Universitaria). Excelente relación calidad-precio." },
+  { id: 33, title: "Habitación luminosa frente al Retiro / Ibiza", zone: "retiro", district: "Ibiza · Retiro", price: 605, type: "shared", mates: 2, coords: [40.4178, -3.6745], bills: true, video: true, pub: true, pro: true, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "mixed", smoke: "no", avail: "now", stay: 5, size: "14 m²", host: "Isabel Serrano", uni: "UPM Ind.", desc: "A 3 min andando del Parque del Retiro y Metro Ibiza (L9). Zona repleta de vida de barrio, supermercados y ambiente seguro." },
+  { id: 34, title: "Estudio reformado junto a Atocha / Méndez Álvaro", zone: "retiro", district: "Méndez Álvaro · Retiro", price: 745, type: "solo", mates: 0, coords: [40.3974, -3.6795], bills: true, video: true, pub: true, pro: true, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "international", smoke: "no", avail: "september", stay: 6, size: "31 m²", host: "Óscar Domínguez", uni: "UC3M", desc: "Perfecto para estudiantes de UC3M que quieren vivir en Madrid capital: Cercanías C-1/C-5/C-10 y Metro L6 a 3 minutos." },
+  { id: 35, title: "Habitación económica junto a Puente de Vallecas", zone: "vallecas", district: "Puente de Vallecas · Madrid", price: 370, type: "shared", mates: 3, coords: [40.3968, -3.6685], bills: true, video: false, pub: true, pro: false, emp: true, bil: false, en: true, nog: true, langs: ["ES", "EN"], env: "mixed", smoke: "no", avail: "now", stay: 4, size: "12 m²", host: "David Herrera", uni: "UPM Sur", desc: "A 2 min de Metro L1 (directo a Atocha y Sol) y bus rápido a UPM Campus Sur. Gastos de agua, luz y wifi incluidos." },
+  { id: 36, title: "Piso de estudiantes cerca de UPM Campus Sur", zone: "vallecas", district: "Villa de Vallecas · Madrid", price: 355, type: "shared", mates: 3, coords: [40.3826, -3.6258], bills: false, video: true, pub: true, pro: false, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "mixed", smoke: "no", avail: "september", stay: 9, size: "13 m²", host: "Alejandro Cruz", uni: "UPM Sur", desc: "A 10 min andando de UPM Campus Sur y junto a Metro Sierra de Guadalupe + Cercanías Vallecas (12 min a Atocha)." },
+  { id: 37, title: "Habitación nueva junto al Campus URJC Vicálvaro", zone: "vicalvaro", district: "Vicálvaro · Campus URJC", price: 405, type: "shared", mates: 3, coords: [40.4048, -3.6080], bills: true, video: true, pub: true, pro: true, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "international", smoke: "no", avail: "now", stay: 5, size: "13 m²", host: "Lucía Paredes", uni: "URJC Vic.", desc: "A 3 min andando de la facultad URJC Vicálvaro y Metro L9. Muy solicitado por estudiantes Erasmus de ADE y Economía." },
+  { id: 38, title: "Habitación creativa en Oporto / Carabanchel", zone: "carabanchel", district: "Oporto · Carabanchel", price: 395, type: "shared", mates: 3, coords: [40.3888, -3.7312], bills: true, video: false, pub: true, pro: false, emp: true, bil: false, en: true, nog: true, langs: ["ES", "EN"], env: "mixed", smoke: "outside", avail: "now", stay: 4, size: "12 m²", host: "Verónica Gil", uni: "UC3M Mad.", desc: "Junto a Metro Oporto (L5 y L6): en 15 min estás en Puerta de Toledo, Moncloa o el centro pagando mucho menos." },
+  { id: 39, title: "Habitación en chalet compartido · Aravaca / Somosaguas", zone: "aravaca", district: "Aravaca · Moncloa Oeste", price: 495, type: "shared", mates: 4, coords: [40.4495, -3.7842], bills: true, video: true, pub: false, pro: true, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN", "FR"], env: "international", smoke: "no", avail: "september", stay: 5, size: "16 m²", host: "Sophie Martin", uni: "UCM Som.", desc: "Chalet con jardín y zona BBQ a 8 min en bus de UCM Somosaguas y 2 min de Cercanías Aravaca (10 min a Príncipe Pío). Código VALLEY24." },
+  { id: 40, title: "Habitación Erasmus a 4 min de UC3M Getafe", zone: "getafe", district: "Las Margaritas · Getafe", price: 395, type: "shared", mates: 3, coords: [40.3212, -3.7278], bills: true, video: true, pub: true, pro: true, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "international", smoke: "no", avail: "now", stay: 4, size: "13 m²", host: "Carlos Vega", uni: "UC3M", desc: "A 4 minutos a pie de las aulas de UC3M Getafe y 3 min de Cercanías Las Margaritas-Universidad (C-4 a Sol). Contrato bilingüe y empadronamiento." },
+  { id: 41, title: "Piso de ingeniería junto a UC3M Leganés", zone: "leganes", district: "Leganés Centro · UC3M", price: 380, type: "shared", mates: 3, coords: [40.3315, -3.7668], bills: true, video: true, pub: true, pro: false, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "mixed", smoke: "no", avail: "now", stay: 5, size: "13 m²", host: "Miguel Torres", uni: "UC3M Leg.", desc: "Justo al lado del campus tecnológico de la UC3M Leganés y a 5 min de Cercanías C-5. Escritorio grande y fibra simétrica." },
+  { id: 42, title: "Estudio independiente en Leganés · UC3M", zone: "leganes", district: "Zarzaquemada · Leganés", price: 590, type: "solo", mates: 0, coords: [40.3352, -3.7495], bills: false, video: false, pub: true, pro: false, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "mixed", smoke: "no", avail: "september", stay: 9, size: "36 m²", host: "Helena Rubio", uni: "UC3M Leg.", desc: "Apartamento individual luminoso entre los campus UC3M de Leganés y Getafe, a 4 min de Cercanías Zarzaquemada." },
+  { id: 43, title: "Habitación súper económica junto a URJC Móstoles", zone: "mostoles", district: "El Soto · Móstoles", price: 345, type: "shared", mates: 3, coords: [40.3324, -3.8780], bills: true, video: true, pub: true, pro: false, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "mixed", smoke: "no", avail: "now", stay: 5, size: "12 m²", host: "Adrián Sanz", uni: "URJC Mós.", desc: "A 5 minutos andando del Campus URJC Móstoles y Cercanías Móstoles-El Soto (C-5). Gastos incluidos y empadronamiento." },
+  { id: 44, title: "Estudio con terraza en Alcalá de Henares · UAH", zone: "alcala", district: "Ensanche · Alcalá de Henares", price: 540, type: "solo", mates: 0, coords: [40.4910, -3.3642], bills: true, video: true, pub: true, pro: true, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "international", smoke: "no", avail: "now", stay: 4, size: "34 m²", host: "Cristina Peña", uni: "UAH", desc: "Estudio completo para 1 estudiante junto a Cercanías Alcalá de Henares y bus al Campus Científico UAH. Contrato ES/EN y sin aval." },
+  { id: 45, title: "Habitación en chalet con jardín junto a UAX", zone: "villanueva", district: "Villanueva de la Cañada · UAX", price: 460, type: "shared", mates: 3, coords: [40.4502, -3.9912], bills: true, video: true, pub: true, pro: true, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN", "FR"], env: "international", smoke: "no", avail: "now", stay: 5, size: "15 m²", host: "Álvaro Fuentes", uni: "UAX", desc: "Chalet estudiantil con jardín y piscina a 8 min andando del campus principal de la UAX y a 3 min de la parada del Bus 627 directo a Moncloa." },
+  { id: 46, title: "Piso moderno en el centro de Villanueva · UAX", zone: "villanueva", district: "Centro · Villanueva de la Cañada", price: 425, type: "shared", mates: 2, coords: [40.4465, -4.0038], bills: false, video: true, pub: true, pro: false, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "mixed", smoke: "no", avail: "september", stay: 9, size: "13 m²", host: "Lucía Serrano", uni: "UAX", desc: "Piso recién amueblado junto a supermercados, cafeterías y parada de autobús a la UAX y Moncloa. Ambiente de estudio (Veterinaria / Medicina)." },
+  { id: 47, title: "Estudio independiente junto al Campus UAX", zone: "villanueva", district: "La Raya · Villanueva de la Cañada", price: 650, type: "solo", mates: 0, coords: [40.4534, -3.9875], bills: true, video: true, pub: true, pro: true, emp: true, bil: true, en: true, nog: true, langs: ["ES", "EN"], env: "international", smoke: "no", avail: "now", stay: 5, size: "33 m²", host: "Beatriz Ramos", uni: "UAX", desc: "Estudio individual a 4 minutos andando de las facultades de la UAX. Todo incluido (fibra 1Gb, agua, luz) y contrato bilingüe ES/EN con empadronamiento." }
+];
+
+function buildExtraListing(s, idx) {
+  const initials = s.host.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const img1 = PHOTO_POOL[(idx * 3 + 1) % PHOTO_POOL.length];
+  const img2 = PHOTO_POOL[(idx * 3 + 7) % PHOTO_POOL.length];
+  const img3 = PHOTO_POOL[(idx * 3 + 13) % PHOTO_POOL.length];
+  const availText = s.avail === "september" ? "1 de septiembre" : "Disponible ya";
+  const stayLabel = s.stay <= 5 ? `${s.stay} meses (Erasmus / curso)` : `${s.stay} meses (curso)`;
+  const contractParts = [
+    s.bil ? "Contrato bilingüe ES/EN" : "Contrato estudiante legal",
+    s.emp ? "Empadronamiento" : "",
+    s.nog ? "Sin aval ES" : ""
+  ].filter(Boolean).join(" · ");
+  const amenities = [
+    s.bills ? "Gastos incluidos" : "Gastos claros",
+    s.emp ? "Empadronamiento" : "Contrato registrado",
+    s.type === "solo" ? "Uso individual" : "Escritorio estudio",
+    "Wi-Fi 1 Gb",
+    s.en ? "Host habla inglés" : "Trato directo"
+  ];
+  const matesList = s.type === "solo" ? [] : [
+    {
+      initials,
+      name: s.host.split(" ")[0],
+      info: `Estudiante · ${s.uni}`,
+      age: 21 + (idx % 4),
+      bio: s.env === "international"
+        ? `Ambiente internacional (${s.langs.join("/")}), respeto a horarios de estudio y planes culturales los fines de semana.`
+        : `Estudiante de ${s.uni}, ordenado/a y con buena comunicación para hacer la convivencia muy fácil.`,
+      tags: [s.langs.join(" / "), s.smoke === "no" ? "No fumador/a" : "Fuma en exterior", "Verificado"]
+    }
+  ];
+
+  return {
+    id: s.id,
+    title: s.title,
+    zone: s.zone,
+    district: s.district,
+    price: s.price,
+    housingType: s.type,
+    roommates: s.mates,
+    verified: true,
+    public: s.pub,
+    pro: s.pro,
+    sponsored: idx === 1 || idx === 15,
+    bills: s.bills,
+    video: s.video,
+    empadronamiento: s.emp,
+    bilingualContract: s.bil,
+    englishHost: s.en,
+    noGuarantor: s.nog,
+    languages: s.langs,
+    houseEnv: s.env,
+    smoking: s.smoke,
+    availabilityType: s.avail,
+    minStayMonths: s.stay,
+    views: 58 + ((idx * 19) % 135),
+    inviteCode: s.pub ? "" : "VALLEY24",
+    description: s.desc,
+    specs: {
+      size: s.size,
+      bed: s.type === "solo" ? "Cama 150 cm" : "Cama 135 cm",
+      floor: `${(idx % 5) + 1}ª planta ext.`,
+      available: availText
+    },
+    conditions: {
+      deposit: "1 mes de fianza",
+      minStay: stayLabel,
+      contract: contractParts,
+      rules: `${s.smoke === "no" ? "No fumar" : "Fumar solo en balcón"} · ${s.bills ? "Gastos incluidos" : "Gastos ~45 €/mes"}`
+    },
+    amenities,
+    profile: {
+      schedule: idx % 3 === 0 ? "early" : idx % 3 === 1 ? "balanced" : "night",
+      cleanliness: idx % 2 === 0 ? "high" : "medium",
+      vibe: s.type === "solo" ? "quiet" : idx % 3 === 0 ? "balanced" : idx % 3 === 1 ? "social" : "quiet",
+      pets: idx % 3 === 0 ? "no" : "ok",
+      smoking: s.smoke,
+      houseEnv: s.env,
+      languages: s.langs
+    },
+    images: [img1, img2, img3],
+    markers: s.coords,
+    host: {
+      name: s.host,
+      initials,
+      online: idx % 3 !== 2,
+      status: idx % 3 !== 2 ? "En línea ahora" : "Activo hoy",
+      activity: `${s.pro ? "Host Pro · " : ""}Verificado · ${s.en ? "Habla ES/EN" : "Trato directo"}`,
+      response: `${6 + (idx % 4) * 5} min`,
+      rating: (4.6 + (idx % 5) * 0.1).toFixed(1)
+    },
+    reviews: [
+      {
+        name: idx % 2 === 0 ? "Emma K." : "Javier R.",
+        stay: idx % 2 === 0 ? "Erasmus 2025-26" : "Curso 2025-26",
+        text: idx % 2 === 0
+          ? "Super smooth process from abroad, video call matched the real room 100% and empadronamiento was easy."
+          : "Todo tal cual las fotos, muy buena conexión en transporte público y sin comisiones ocultas.",
+        rating: idx % 3 === 0 ? "5.0" : "4.8"
+      }
+    ],
+    mates: matesList
+  };
+}
+
+const INITIAL_LISTINGS = [
+  ...CORE_LISTINGS,
+  ...EXTRA_LISTING_SEEDS.map(buildExtraListing)
 ];
 
 const METRO_STATIONS = {
@@ -665,55 +1112,98 @@ const METRO_LINES = [
 ];
 
 const CERCANIAS_STATIONS = {
-  "Alcalá de Henares": [40.4892, -3.3679],
-  "Torrejón de Ardoz": [40.4539, -3.4793],
-  "Coslada": [40.4227, -3.5625],
-  "Vicálvaro": [40.4005, -3.5975],
-  "Vallecas": [40.3820, -3.6247],
-  "El Pozo": [40.3765, -3.6559],
-  "Atocha": [40.4065, -3.6908],
-  "Recoletos": [40.4207, -3.6915],
-  "Sol": [40.4169, -3.7035],
+  "Chamartín-Clara Campoamor": [40.4721, -3.6824],
   "Nuevos Ministerios": [40.4464, -3.6921],
-  "Chamartín": [40.4721, -3.6824],
-  "Fuencarral": [40.4944, -3.6928],
-  "Cantoblanco Universidad": [40.5446, -3.6989],
-  "Alcobendas-S.S. Reyes": [40.5476, -3.6335],
-  "Las Margaritas Universidad": [40.3235, -3.7294],
-  "Getafe Centro": [40.3095, -3.7327],
-  "Villaverde Alto": [40.3413, -3.7118],
-  "Leganés": [40.3282, -3.7704],
-  "Alcorcón": [40.3501, -3.8295],
-  "Móstoles": [40.3285, -3.8640],
-  "Embajadores": [40.4051, -3.7026],
+  "Recoletos": [40.4209, -3.6908],
+  "Sol": [40.4169, -3.7035],
+  "Atocha": [40.4065, -3.6905],
   "Méndez Álvaro": [40.3958, -3.6778],
+  "Delicias": [40.3992, -3.6937],
+  "Pirámides": [40.4021, -3.7114],
   "Príncipe Pío": [40.4210, -3.7204],
-  "Aravaca": [40.4480, -3.7852],
-  "Pozuelo": [40.4472, -3.8056],
-  "Las Rozas": [40.4926, -3.8756],
-  "Fuenlabrada": [40.2836, -3.7975]
+  "Embajadores": [40.4051, -3.7026],
+  "Laguna": [40.3991, -3.7446],
+  "Aluche": [40.3855, -3.7606],
+  "Fuencarral": [40.4945, -3.6860],
+  "Cantoblanco Universidad": [40.5446, -3.6997],
+  "Universidad Pontificia de Comillas": [40.5535, -3.6845],
+  "Valdelasfuentes": [40.5478, -3.6552],
+  "Alcobendas-S.S. Reyes": [40.5472, -3.6365],
+  "El Goloso": [40.5673, -3.7120],
+  "Tres Cantos": [40.6001, -3.7131],
+  "Villaverde Bajo": [40.3515, -3.6838],
+  "Villaverde Alto": [40.3413, -3.7118],
+  "Las Margaritas-Universidad": [40.3230, -3.7294],
+  "Getafe Centro": [40.3095, -3.7327],
+  "Getafe Sector 3": [40.2903, -3.7418],
+  "Parla": [40.2400, -3.7681],
+  "San Cristóbal Industrial": [40.3348, -3.6908],
+  "Getafe Industrial": [40.3039, -3.7117],
+  "Pinto": [40.2432, -3.6989],
+  "Valdemoro": [40.1886, -3.6697],
+  "Móstoles-El Soto": [40.3292, -3.8824],
+  "Móstoles": [40.3223, -3.8648],
+  "Las Retamas": [40.3414, -3.8414],
+  "Alcorcón": [40.3501, -3.8299],
+  "San José de Valderas": [40.3578, -3.8091],
+  "Cuatro Vientos": [40.3769, -3.7916],
+  "Las Águilas": [40.3792, -3.7764],
+  "Fanjul": [40.3822, -3.7685],
+  "Doce de Octubre": [40.3746, -3.6960],
+  "Orcasitas": [40.3652, -3.7042],
+  "Puente Alcocer": [40.3484, -3.7097],
+  "Zarzaquemada": [40.3358, -3.7460],
+  "Leganés": [40.3290, -3.7712],
+  "Parque Polvoranca": [40.3112, -3.7824],
+  "La Serna": [40.2943, -3.7905],
+  "Fuenlabrada": [40.2842, -3.7995],
+  "Humanes": [40.2564, -3.8286],
+  "Asamblea de Madrid-Entrevías": [40.3822, -3.6710],
+  "El Pozo": [40.3758, -3.6581],
+  "Vallecas": [40.3808, -3.6242],
+  "Santa Eugenia": [40.3806, -3.6062],
+  "Vicálvaro": [40.3948, -3.5994],
+  "Coslada": [40.4237, -3.5625],
+  "San Fernando": [40.4398, -3.5284],
+  "Torrejón de Ardoz": [40.4552, -3.4789],
+  "Soto del Henares": [40.4648, -3.4439],
+  "La Garena": [40.4793, -3.3958],
+  "Alcalá de Henares": [40.4892, -3.3669],
+  "Alcalá de Henares Universidad": [40.5060, -3.3372],
+  "Aravaca": [40.4487, -3.7848],
+  "Pozuelo": [40.4472, -3.8065],
+  "El Barrial-C.C. Pozuelo": [40.4631, -3.8281],
+  "Majadahonda": [40.4659, -3.8548],
+  "Las Rozas": [40.4930, -3.8758],
+  "Pinar de las Rozas": [40.5262, -3.8902],
+  "Pitis": [40.4950, -3.7273],
+  "Mirasierra-Paco de Lucía": [40.4995, -3.7098],
+  "Ramón y Cajal": [40.4910, -3.6948],
+  "Fuente de la Mora": [40.4848, -3.6634],
+  "Valdebebas": [40.4832, -3.6164],
+  "Aeropuerto T4": [40.4918, -3.5932]
+};
+
+const CERCANIAS_CAMPUS_NOTES = {
+  "Cantoblanco Universidad": "Acceso directo Campus UAM Cantoblanco",
+  "Las Margaritas-Universidad": "Campus UC3M Getafe (5 min a pie)",
+  "Getafe Centro": "Campus UC3M Getafe (8 min a pie)",
+  "Leganés": "Campus UC3M Leganés (6 min a pie)",
+  "Móstoles-El Soto": "Campus URJC Móstoles (8 min a pie)",
+  "Alcalá de Henares": "UAH Facultades Casco Histórico",
+  "Alcalá de Henares Universidad": "UAH Campus Científico-Tecnológico",
+  "Vicálvaro": "Campus URJC Vicálvaro",
+  "Vallecas": "UPM Campus Sur (Vallecas)",
+  "Universidad Pontificia de Comillas": "Campus Comillas Cantoblanco"
 };
 
 const CERCANIAS_LINES = [
-  { id: "C2", label: "C-2", color: "#007c3e", stations: ["Alcalá de Henares", "Torrejón de Ardoz", "Coslada", "Vicálvaro", "Vallecas", "El Pozo", "Atocha", "Recoletos", "Nuevos Ministerios", "Chamartín"] },
-  { id: "C3", label: "C-3", color: "#8e2d8d", stations: ["Chamartín", "Nuevos Ministerios", "Sol", "Atocha", "Villaverde Alto", "Getafe Centro"] },
-  { id: "C4", label: "C-4", color: "#00559c", stations: ["Alcobendas-S.S. Reyes", "Cantoblanco Universidad", "Fuencarral", "Chamartín", "Nuevos Ministerios", "Sol", "Atocha", "Villaverde Alto", "Las Margaritas Universidad", "Getafe Centro"] },
-  { id: "C5", label: "C-5", color: "#f39c12", stations: ["Móstoles", "Alcorcón", "Leganés", "Fuenlabrada", "Villaverde Alto", "Atocha", "Embajadores", "Méndez Álvaro"] },
-  { id: "C7", label: "C-7", color: "#d62828", stations: ["Alcalá de Henares", "Torrejón de Ardoz", "Coslada", "Vicálvaro", "Vallecas", "Atocha", "Recoletos", "Nuevos Ministerios", "Chamartín", "Príncipe Pío", "Aravaca", "Pozuelo", "Las Rozas"] },
-  { id: "C10", label: "C-10", color: "#7cb342", stations: ["Las Rozas", "Pozuelo", "Aravaca", "Príncipe Pío", "Méndez Álvaro", "Atocha", "Recoletos", "Nuevos Ministerios", "Chamartín"] }
-];
-
-const PARTNER_AD = {
-  tag: "Publicidad · Partner estudiante",
-  title: "Fibra 1Gb + Seguro de fianza desde 14 €/mes",
-  description: "Pack especial llegada a Madrid sin permanencia y protección de depósito para estudiantes.",
-  cta: "Ver ventaja",
-  toast: "Ventaja partner activada: código ROOMIE-MADRID para fibra y seguro de inquilino."
-};
-
-const ARRIVAL_CHECKLIST_ITEMS = [
-  { id: "abono", label: "Pedir Abono Transporte Joven (20 €/mes hasta los 26 años)" },
-  { id: "empadronamiento", label: "Confirmar empadronamiento en el contrato para trámites" },
-  { id: "fianza", label: "Pagar fianza protegida (máx. 1–2 meses, sin comisiones ocultas)" },
-  { id: "campus", label: "Comprobar tiempo real y línea de Metro / Cercanías al campus" }
+  { id: "C-1", label: "C-1", color: "#75b6e0", stations: ["Príncipe Pío", "Pirámides", "Delicias", "Méndez Álvaro", "Atocha", "Recoletos", "Nuevos Ministerios", "Chamartín-Clara Campoamor", "Fuente de la Mora", "Valdebebas", "Aeropuerto T4"] },
+  { id: "C-2", label: "C-2", color: "#00954c", stations: ["Chamartín-Clara Campoamor", "Nuevos Ministerios", "Recoletos", "Atocha", "Asamblea de Madrid-Entrevías", "El Pozo", "Vallecas", "Santa Eugenia", "Vicálvaro", "Coslada", "San Fernando", "Torrejón de Ardoz", "Soto del Henares", "La Garena", "Alcalá de Henares", "Alcalá de Henares Universidad"] },
+  { id: "C-3", label: "C-3", color: "#8b2682", stations: ["Chamartín-Clara Campoamor", "Nuevos Ministerios", "Sol", "Atocha", "Villaverde Bajo", "San Cristóbal Industrial", "Getafe Industrial", "Pinto", "Valdemoro"] },
+  { id: "C-4a", label: "C-4a", color: "#00529b", stations: ["Parla", "Getafe Sector 3", "Getafe Centro", "Las Margaritas-Universidad", "Villaverde Alto", "Villaverde Bajo", "Atocha", "Sol", "Nuevos Ministerios", "Chamartín-Clara Campoamor", "Fuencarral", "Cantoblanco Universidad", "Universidad Pontificia de Comillas", "Valdelasfuentes", "Alcobendas-S.S. Reyes"] },
+  { id: "C-4b", label: "C-4b", color: "#2c74b3", stations: ["Cantoblanco Universidad", "El Goloso", "Tres Cantos"] },
+  { id: "C-5", label: "C-5", color: "#f9b000", stations: ["Móstoles-El Soto", "Móstoles", "Las Retamas", "Alcorcón", "San José de Valderas", "Cuatro Vientos", "Las Águilas", "Fanjul", "Aluche", "Laguna", "Embajadores", "Atocha", "Méndez Álvaro", "Doce de Octubre", "Orcasitas", "Puente Alcocer", "Villaverde Alto", "Zarzaquemada", "Leganés", "Parque Polvoranca", "La Serna", "Fuenlabrada", "Humanes"] },
+  { id: "C-7", label: "C-7", color: "#e30613", stations: ["Alcalá de Henares", "La Garena", "Soto del Henares", "Torrejón de Ardoz", "San Fernando", "Coslada", "Vicálvaro", "Santa Eugenia", "Vallecas", "El Pozo", "Asamblea de Madrid-Entrevías", "Atocha", "Recoletos", "Nuevos Ministerios", "Chamartín-Clara Campoamor", "Ramón y Cajal", "Mirasierra-Paco de Lucía", "Pitis", "Las Rozas", "Majadahonda", "El Barrial-C.C. Pozuelo", "Pozuelo", "Aravaca", "Príncipe Pío"] },
+  { id: "C-10", label: "C-10", color: "#8ec31f", stations: ["Pinar de las Rozas", "Las Rozas", "Majadahonda", "El Barrial-C.C. Pozuelo", "Pozuelo", "Aravaca", "Príncipe Pío", "Pirámides", "Delicias", "Méndez Álvaro", "Atocha", "Recoletos", "Nuevos Ministerios", "Chamartín-Clara Campoamor", "Fuente de la Mora", "Valdebebas", "Aeropuerto T4"] }
 ];

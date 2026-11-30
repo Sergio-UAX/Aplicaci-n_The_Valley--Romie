@@ -18,12 +18,24 @@
       <span>roomie</span>
     </a>
     <nav class="main-nav" aria-label="Navegación">
-      <button class="nav-item active" data-view="search">Explorar</button>
-      <button class="nav-item" data-view="favorites">Favoritos <span class="count" id="favoriteCount">0</span></button>
-      <button class="nav-item" data-view="messages">Mensajes <span class="count unread-badge" id="unreadCount">1</span></button>
+      <button class="nav-item active" data-view="search" data-i18n="nav_explore">Explorar</button>
+      <button class="nav-item" data-view="favorites"><span data-i18n="nav_favorites">Favoritos</span> <span class="count" id="favoriteCount">0</span></button>
+      <button class="nav-item" data-view="messages"><span data-i18n="nav_messages">Mensajes</span> <span class="count unread-badge" id="unreadCount">1</span></button>
     </nav>
     <div class="header-actions">
-      <button class="text-button" id="publishButton">+ Publicar piso</button>
+      <div class="locale-controls" aria-label="Idioma y divisa">
+        <div class="lang-switch" role="group" aria-label="Idioma">
+          <button type="button" class="lang-btn active" data-lang="es" aria-pressed="true">ES</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <select id="currencySelect" class="currency-select" aria-label="Divisa">
+          <option value="EUR">€ EUR</option>
+          <option value="USD">$ USD</option>
+          <option value="GBP">£ GBP</option>
+        </select>
+      </div>
+      <button class="host-panel-btn" id="hostPanelButton"><span>📊</span> <span data-i18n="nav_host_panel">Host Pro</span></button>
+      <button class="text-button" id="publishButton" data-i18n="nav_publish">+ Publicar piso</button>
       <button class="avatar-button" id="profileButton" aria-label="Perfil y privacidad">AM</button>
     </div>
   </header>
@@ -31,22 +43,22 @@
   <main>
     <section class="hero">
       <div>
-        <p class="eyebrow">Tu ciudad universitaria · Madrid · Sin llamadas ni pisos fantasma</p>
-        <h1>Encuentra piso.<br><em>Encuentra a tu gente.</em></h1>
+        <p class="eyebrow" data-i18n="hero_eyebrow">Tu ciudad universitaria · Madrid · Sin llamadas ni pisos fantasma</p>
+        <h1><span data-i18n="hero_title_1">Encuentra piso.</span><br><em data-i18n="hero_title_2">Encuentra a tu gente.</em></h1>
       </div>
       <div class="hero-actions">
-        <button type="button" class="arrival-pill" id="arrivalGuideBtn"><span>🧭</span><div><strong>¿Acabas de llegar?</strong><small>Te guiamos en 3 pasos</small></div></button>
-        <button class="ai-button" id="aiButton"><span>✦</span><div><strong>Asistente Roomie</strong><small>Agente IA · filtros y ayuda</small></div><b>›</b></button>
+        <button type="button" class="arrival-pill" id="arrivalGuideBtn"><span>🧭</span><div><strong data-i18n="arrival_title">¿Acabas de llegar?</strong><small data-i18n="arrival_sub">Guía + checklist Madrid</small></div></button>
+        <button class="ai-button" id="aiButton"><span>✦</span><div><strong data-i18n="ai_title">Asistente Roomie</strong><small data-i18n="ai_sub">Agente IA · filtros y ayuda</small></div><b>›</b></button>
       </div>
     </section>
 
     <section class="search-panel" aria-label="Buscador">
       <div class="search-field university-field">
-        <label for="university">Universidad / Campus</label>
+        <label for="university" data-i18n="search_uni">Universidad / Campus</label>
         <select id="university"></select>
       </div>
       <div class="search-field ref-point-field">
-        <label for="refPointSelect">Punto de referencia</label>
+        <label for="refPointSelect" data-i18n="search_ref">Punto de referencia</label>
         <select id="refPointSelect"></select>
         <div class="address-search-wrap">
           <input type="search" id="addressSearchInput" class="address-search-input" placeholder="Buscar calle o empresa en Madrid..." autocomplete="off" aria-label="Buscar calle o dirección en la Comunidad de Madrid" aria-expanded="false" aria-controls="addressSuggestions">
@@ -55,26 +67,26 @@
         </div>
       </div>
       <div class="search-field">
-        <label for="proximity">Cercanía / Distancia</label>
+        <label for="proximity" data-i18n="search_prox">Cercanía / Distancia</label>
         <select id="proximity">
-          <option value="all">Cualquiera</option>
+          <option value="all" data-i18n="prox_any">Cualquiera</option>
           <optgroup label="Distancia en kilómetros">
-            <option value="5km">Hasta 5 km</option>
-            <option value="10km">Hasta 10 km</option>
-            <option value="15km">Hasta 15 km</option>
-            <option value="20km">Hasta 20 km</option>
-            <option value="25km">Hasta 25 km</option>
-            <option value="30km">Hasta 30 km</option>
+            <option value="5km">≤ 5 km</option>
+            <option value="10km">≤ 10 km</option>
+            <option value="15km">≤ 15 km</option>
+            <option value="20km">≤ 20 km</option>
+            <option value="25km">≤ 25 km</option>
+            <option value="30km">≤ 30 km</option>
           </optgroup>
           <optgroup label="Tiempo estimado">
-            <option value="near">Cerca · hasta 15 min</option>
-            <option value="medium">Distancia media · 16–25 min</option>
-            <option value="far">Más lejos · más de 25 min</option>
+            <option value="near" data-i18n="prox_near">Cerca · hasta 15 min</option>
+            <option value="medium" data-i18n="prox_medium">Distancia media · 16–25 min</option>
+            <option value="far" data-i18n="prox_far">Más lejos · más de 25 min</option>
           </optgroup>
         </select>
       </div>
       <div class="search-field">
-        <label for="budget">Precio máximo</label>
+        <label for="budget" data-i18n="search_budget">Precio máximo</label>
         <select id="budget">
           <option value="1200">Cualquier precio</option>
           <option value="420">Hasta 420 €</option>
@@ -82,6 +94,7 @@
           <option value="550">Hasta 550 €</option>
           <option value="650">Hasta 650 €</option>
           <option value="800">Hasta 800 €</option>
+          <option value="1000">Hasta 1000 €</option>
         </select>
       </div>
       <button class="search-button" id="searchButton" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg></button>
@@ -96,48 +109,54 @@
           </div>
           <div class="results-actions">
             <select class="sort-select" id="sortBy" aria-label="Ordenar resultados">
-              <option value="compatibility">Más compatibles</option>
-              <option value="commute">Más cerca</option>
-              <option value="price-asc">Precio: menor a mayor</option>
-              <option value="price-desc">Precio: mayor a menor</option>
+              <option value="compatibility" data-i18n="sort_compat">Más compatibles</option>
+              <option value="commute" data-i18n="sort_commute">Más cerca</option>
+              <option value="price-asc" data-i18n="sort_price_asc">Precio: menor a mayor</option>
+              <option value="price-desc" data-i18n="sort_price_desc">Precio: mayor a menor</option>
             </select>
-            <button class="filter-button" id="filterButton"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filtros <span class="filter-pill" id="activeFilterCount" hidden>0</span></button>
+            <button class="filter-button" id="filterButton"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span data-i18n="btn_filters">Filtros</span> <span class="filter-pill" id="activeFilterCount" hidden>0</span></button>
           </div>
         </div>
         <div class="quick-pills" id="quickPills" role="group" aria-label="Filtros rápidos">
-          <button type="button" class="quick-pill active" data-quick-filter="all">Todos</button>
-          <button type="button" class="quick-pill" data-quick-filter="shared">Compartir piso</button>
-          <button type="button" class="quick-pill" data-quick-filter="solo">Sin compartir</button>
-          <button type="button" class="quick-pill" data-quick-filter="avail-now">⚡ Disponible ya</button>
-          <button type="button" class="quick-pill" data-quick-filter="stay-semester">🎓 Erasmus (4–5 m)</button>
-          <button type="button" class="quick-pill" data-quick-filter="budget480">Hasta 480 €/mes</button>
-          <button type="button" class="quick-pill" data-quick-filter="bills">Gastos incluidos</button>
-          <button type="button" class="quick-pill" data-quick-filter="public">Públicos</button>
-          <button type="button" class="quick-pill" data-quick-filter="private">🔒 Privados</button>
+          <button type="button" class="quick-pill active" data-quick-filter="all" data-i18n="pill_all">Todos</button>
+          <button type="button" class="quick-pill" data-quick-filter="intl-ready" data-i18n="pill_intl">🌍 International-Ready</button>
+          <button type="button" class="quick-pill" data-quick-filter="empadronamiento" data-i18n="pill_empadron">📄 Empadronamiento</button>
+          <button type="button" class="quick-pill" data-quick-filter="avail-now" data-i18n="pill_avail_now">⚡ Disponible ya</button>
+          <button type="button" class="quick-pill" data-quick-filter="stay-semester" data-i18n="pill_erasmus">🎓 Erasmus (4–5 m)</button>
+          <button type="button" class="quick-pill" data-quick-filter="shared" data-i18n="pill_shared">Compartir piso</button>
+          <button type="button" class="quick-pill" data-quick-filter="solo" data-i18n="pill_solo">Sin compartir</button>
+          <button type="button" class="quick-pill" data-quick-filter="budget480" data-i18n="pill_budget">Hasta 480 €/mes</button>
+          <button type="button" class="quick-pill" data-quick-filter="bills" data-i18n="pill_bills">Gastos incluidos</button>
+          <button type="button" class="quick-pill" data-quick-filter="private" data-i18n="pill_private">🔒 Privados</button>
         </div>
         <div class="filters" id="filters">
-          <label class="filter-select-label">Entrada
+          <label class="filter-select-label"><span data-i18n="filter_entry">Entrada</span>
             <select id="filterAvailability" aria-label="Fecha de entrada">
-              <option value="all">Cualquiera</option>
-              <option value="now">Disponible ya</option>
-              <option value="september">Septiembre / Inicio curso</option>
+              <option value="all" data-i18n="filter_any">Cualquiera</option>
+              <option value="now" data-i18n="filter_now">Disponible ya</option>
+              <option value="september" data-i18n="filter_sept">Septiembre / Inicio curso</option>
             </select>
           </label>
-          <label class="filter-select-label">Estancia
+          <label class="filter-select-label"><span data-i18n="filter_stay">Estancia</span>
             <select id="filterStay" aria-label="Duración de estancia">
-              <option value="all">Cualquiera</option>
-              <option value="semester">Erasmus / Cuatrimestre (≤ 5 meses)</option>
-              <option value="full-year">Curso completo (6–10 meses)</option>
+              <option value="all" data-i18n="filter_any">Cualquiera</option>
+              <option value="semester" data-i18n="filter_semester">Erasmus / Cuatrimestre (≤ 5 meses)</option>
+              <option value="full-year" data-i18n="filter_fullyear">Curso completo (6–10 meses)</option>
             </select>
           </label>
-          <label><input type="checkbox" value="shared"> Compartir piso</label>
-          <label><input type="checkbox" value="solo"> Sin compartir (Estudio)</label>
-          <label><input type="checkbox" value="verified"> Perfiles verificados</label>
-          <label><input type="checkbox" value="public"> Solo públicos</label>
-          <label><input type="checkbox" value="private"> Solo privados</label>
-          <label><input type="checkbox" value="bills"> Gastos incluidos</label>
-          <label><input type="checkbox" value="video"> Con vídeo tour</label>
-          <button type="button" class="clear-filters" id="clearFilters" hidden>Limpiar filtros</button>
+          <label><input type="checkbox" value="empadronamiento"> <span data-i18n="filter_empadron">📄 Empadronamiento garantizado</span></label>
+          <label><input type="checkbox" value="bilingual"> <span data-i18n="filter_bilingual">📝 Contrato bilingüe ES/EN</span></label>
+          <label><input type="checkbox" value="englishHost"> <span data-i18n="filter_english">🗣️ Host habla inglés</span></label>
+          <label><input type="checkbox" value="noGuarantor"> <span data-i18n="filter_noguarantor">🌍 Sin aval bancario español</span></label>
+          <label><input type="checkbox" value="noSmoking"> <span data-i18n="filter_nosmoking">🚭 Sin fumar</span></label>
+          <label><input type="checkbox" value="shared"> <span data-i18n="filter_shared">Compartir piso</span></label>
+          <label><input type="checkbox" value="solo"> <span data-i18n="filter_solo">Sin compartir (Estudio)</span></label>
+          <label><input type="checkbox" value="verified"> <span data-i18n="filter_verified">Perfiles verificados</span></label>
+          <label><input type="checkbox" value="public"> <span data-i18n="filter_public">Solo públicos</span></label>
+          <label><input type="checkbox" value="private"> <span data-i18n="filter_private">Solo privados</span></label>
+          <label><input type="checkbox" value="bills"> <span data-i18n="filter_bills">Gastos incluidos</span></label>
+          <label><input type="checkbox" value="video"> <span data-i18n="filter_video">Con vídeo tour</span></label>
+          <button type="button" class="clear-filters" id="clearFilters" data-i18n="clear_filters" hidden>Limpiar filtros</button>
         </div>
         <section class="compare-panel" id="comparePanel" aria-label="Comparador de pisos favoritos" hidden></section>
         <div class="listing-grid" id="listingGrid"></div>
@@ -145,24 +164,24 @@
           <span>⌕</span>
           <h3 id="emptyTitle">No encontramos coincidencias</h3>
           <p id="emptyDesc">Prueba otro rango de cercanía, presupuesto o limpia los filtros.</p>
-          <button type="button" class="secondary-button" id="resetEmptyButton">Restablecer búsqueda</button>
+          <button type="button" class="secondary-button" id="resetEmptyButton" data-i18n="reset_search">Restablecer búsqueda</button>
         </div>
       </div>
 
       <aside class="map-column" aria-label="Mapa de la Comunidad de Madrid">
         <div class="map-toolbar" aria-label="Controles del mapa, Metro y Cercanías">
           <div class="map-toolbar-row">
-            <button type="button" class="map-pin-btn" id="pickMapPointBtn">📍 Fijar punto en mapa</button>
-            <button type="button" class="map-pin-btn metro-toggle-btn" id="metroToggleBtn" aria-pressed="false">🚇 Metro L1–L11 <span class="metro-state-tag" id="metroStateTag">Oculto</span></button>
-            <button type="button" class="map-pin-btn cercanias-toggle-btn" id="cercaniasToggleBtn" aria-pressed="false">🚆 Cercanías <span class="metro-state-tag" id="cercaniasStateTag">Oculto</span></button>
-            <button type="button" class="map-reset-pin" id="resetMapPointBtn" hidden>🎓 Volver al campus</button>
+            <button type="button" class="map-pin-btn" id="pickMapPointBtn" data-i18n="map_pick">📍 Fijar punto en mapa</button>
+            <button type="button" class="map-pin-btn metro-toggle-btn" id="metroToggleBtn" aria-pressed="false"><span data-i18n="map_metro">🚇 Metro L1–L11</span> <span class="metro-state-tag" id="metroStateTag">Oculto</span></button>
+            <button type="button" class="map-pin-btn cercanias-toggle-btn" id="cercaniasToggleBtn" aria-pressed="false"><span data-i18n="map_cercanias">🚆 Cercanías</span> <span class="metro-state-tag" id="cercaniasStateTag">Oculto</span></button>
+            <button type="button" class="map-reset-pin" id="resetMapPointBtn" data-i18n="map_reset_pin" hidden>🎓 Volver al campus</button>
           </div>
           <div class="metro-lines-bar" id="metroLinesBar" hidden></div>
           <div class="metro-lines-bar cercanias-lines-bar" id="cercaniasLinesBar" hidden></div>
         </div>
         <div class="map" id="interactiveMap">
           <div class="leaflet-map" id="madridMap"></div>
-          <div class="map-pin-banner" id="mapPinBanner" hidden>Haz clic en el mapa de Madrid para fijar tu punto de referencia</div>
+          <div class="map-pin-banner" id="mapPinBanner" data-i18n="map_pin_banner" hidden>Haz clic en el mapa de Madrid para fijar tu punto de referencia</div>
           <div class="map-legend">
             <span><i class="dot near"></i> ≤15 min</span>
             <span><i class="dot medium"></i> 16–25 min</span>
@@ -180,13 +199,14 @@
   </main>
 
   <nav class="mobile-dock" aria-label="Navegación móvil">
-    <button type="button" class="dock-btn active" data-view="search"><span>⌕</span><small>Explorar</small></button>
-    <button type="button" class="dock-btn" data-view="favorites"><span>♡</span><small>Favoritos</small></button>
-    <button type="button" class="dock-btn" id="mobilePublish"><span>＋</span><small>Publicar</small></button>
-    <button type="button" class="dock-btn" data-view="messages"><span>✉</span><small>Chats</small></button>
-    <button type="button" class="dock-btn" id="mobileAi"><span>✦</span><small>Asistente</small></button>
+    <button type="button" class="dock-btn active" data-view="search"><span>⌕</span><small data-i18n="dock_explore">Explorar</small></button>
+    <button type="button" class="dock-btn" data-view="favorites"><span>♡</span><small data-i18n="dock_favs">Favoritos</small></button>
+    <button type="button" class="dock-btn" id="mobilePublish"><span>＋</span><small data-i18n="dock_publish">Publicar</small></button>
+    <button type="button" class="dock-btn" data-view="messages"><span>✉</span><small data-i18n="dock_chats">Chats</small></button>
+    <button type="button" class="dock-btn" id="mobileAi"><span>✦</span><small data-i18n="dock_ai">Asistente</small></button>
   </nav>
 
+  <!-- Detail Modal -->
   <div class="modal-backdrop" id="detailBackdrop" hidden>
     <section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
       <button class="modal-close" id="closeDetail" aria-label="Cerrar">×</button>
@@ -223,9 +243,11 @@
           <h2 id="detailTitle"></h2>
           <p class="detail-location" id="detailLocation"></p>
           <div class="detail-transit" id="detailTransit"></div>
+          <div class="detail-intl-badges" id="detailIntlBadges"></div>
           <p class="detail-description" id="detailDescription"></p>
           <div id="detailSpecs" class="detail-specs"></div>
           <div id="detailConditions" class="detail-conditions"></div>
+          <div id="detailNeighborhood" class="neighborhood-card"></div>
           <div id="detailAmenities"></div>
           <div class="private-gate" id="privateGate" hidden>
             <div class="private-gate-head">
@@ -255,16 +277,21 @@
             <span><b id="hostResponse"></b><small>respuesta media</small></span>
             <span><b id="hostRating"></b><small>valoración</small></span>
           </div>
-          <button class="primary-button" id="contactHost">Enviar mensaje</button>
-          <button class="secondary-button full-width" id="reserveSafeBtn" style="margin-top:8px">🔒 Solicitar reserva segura</button>
+          <button class="primary-button" id="contactHost" data-i18n="btn_send_msg">Enviar mensaje</button>
+          <button class="secondary-button full-width" id="scheduleVisitBtn" style="margin-top:8px" data-i18n="btn_schedule_visit">📅 Agendar videollamada / visita</button>
+          <button class="secondary-button full-width" id="reserveSafeBtn" style="margin-top:8px" data-i18n="btn_reserve_safe">🔒 Solicitar reserva segura</button>
           <button class="secondary-button full-width" id="toggleFavDetail" style="margin-top:8px">Guardar en favoritos</button>
-          <button class="danger-link" id="deleteListingBtn" hidden>Eliminar mi publicación</button>
+          <div class="shield-box" id="detailShield">
+            <strong data-i18n="shield_title">🛡️ Escudo Anti-Estafas Roomie</strong>
+            <p data-i18n="shield_desc">Pago retenido 24 h tras tu entrada · Host verificado · 0 € comisión de agencia.</p>
+          </div>
+          <button class="danger-link" id="deleteListingBtn" data-i18n="btn_delete_mine" hidden>Eliminar mi publicación</button>
         </aside>
 
         <section class="roommates" id="roommatesSection">
           <div class="section-subhead">
-            <h3>Con quién compartirías</h3>
-            <small>Pulsa en un perfil para ver hábitos y compatibilidad</small>
+            <h3 data-i18n="detail_roommates_title">Con quién compartirías</h3>
+            <small data-i18n="detail_roommates_sub">Pulsa en un perfil para ver hábitos, idiomas y compatibilidad</small>
           </div>
           <div id="roommateList"></div>
           <div class="mate-profile-card" id="mateProfileCard" hidden></div>
@@ -272,8 +299,8 @@
 
         <section class="reviews" id="reviewsSection">
           <div class="section-subhead">
-            <h3>Reseñas verificadas <span id="reviewCount"></span></h3>
-            <button type="button" class="text-link-btn" id="toggleReviewForm">+ Escribir reseña</button>
+            <h3><span data-i18n="detail_reviews_title">Reseñas verificadas</span> <span id="reviewCount"></span></h3>
+            <button type="button" class="text-link-btn" id="toggleReviewForm" data-i18n="detail_write_review">+ Escribir reseña</button>
           </div>
           <form class="review-form" id="reviewForm" hidden>
             <div class="form-row">
@@ -300,6 +327,7 @@
     </section>
   </div>
 
+  <!-- Chat Panel -->
   <div class="modal-backdrop" id="chatBackdrop" hidden>
     <aside class="chat-panel" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
       <header>
@@ -321,11 +349,7 @@
       <div class="chat-thread" id="chatThread" hidden>
         <div class="chat-context-bar" id="chatContextBar"></div>
         <div class="chat-messages" id="chatMessages"></div>
-        <div class="chat-quick-replies" id="chatQuickReplies">
-          <button type="button" data-quick="¿Sigue disponible la habitación?">¿Sigue disponible?</button>
-          <button type="button" data-quick="¿Cuándo podríamos hacer una visita?">Pedir visita</button>
-          <button type="button" data-quick="¿Están los gastos incluidos en el precio?">Consultar gastos</button>
-        </div>
+        <div class="chat-quick-replies" id="chatQuickReplies"></div>
         <form class="chat-form" id="chatForm">
           <input id="chatInput" type="text" placeholder="Escribe un mensaje..." autocomplete="off">
           <button type="submit" aria-label="Enviar">↑</button>
@@ -334,6 +358,58 @@
     </aside>
   </div>
 
+  <!-- Schedule Visit / Video Call Modal -->
+  <div class="modal-backdrop" id="visitBackdrop" hidden>
+    <section class="form-modal small-modal" role="dialog" aria-modal="true" aria-labelledby="visitTitle">
+      <header>
+        <div>
+          <p class="eyebrow" data-i18n="visit_eyebrow">Videollamada o presencial</p>
+          <h2 id="visitTitle" data-i18n="visit_title">Agendar visita</h2>
+        </div>
+        <button class="icon-button" id="closeVisit" aria-label="Cerrar">×</button>
+      </header>
+      <div class="reserve-summary" id="visitSummary"></div>
+      <form id="visitForm">
+        <label>Modalidad
+          <select name="mode" id="visitModeSelect">
+            <option value="video" data-i18n="visit_mode_video">🎥 Videollamada en directo (ideal desde fuera de Madrid)</option>
+            <option value="person" data-i18n="visit_mode_person">🏠 Visita presencial en el piso</option>
+          </select>
+        </label>
+        <div class="form-row">
+          <label>Día preferido<input type="date" name="date" required></label>
+          <label>Franja horaria
+            <select name="slot">
+              <option value="10:00 – 12:00">10:00 – 12:00 (CET)</option>
+              <option value="12:00 – 14:00">12:00 – 14:00 (CET)</option>
+              <option value="16:00 – 18:00" selected>16:00 – 18:00 (CET)</option>
+              <option value="18:00 – 20:00">18:00 – 20:00 (CET)</option>
+            </select>
+          </label>
+        </div>
+        <label>Idioma preferido / Nota
+          <input type="text" name="note" placeholder="Ej. Prefiero videollamada en inglés / ver escritorio y baño">
+        </label>
+        <button class="primary-button" type="submit" data-i18n="visit_submit">Confirmar solicitud de visita</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Host Pro Analytics Panel Modal -->
+  <div class="modal-backdrop" id="hostPanelBackdrop" hidden>
+    <section class="form-modal host-panel-modal" role="dialog" aria-modal="true" aria-labelledby="hostPanelTitle">
+      <header>
+        <div>
+          <p class="eyebrow" data-i18n="host_panel_eyebrow">Monetización y analítica</p>
+          <h2 id="hostPanelTitle" data-i18n="host_panel_title">Panel Host Pro</h2>
+        </div>
+        <button class="icon-button" id="closeHostPanel" aria-label="Cerrar">×</button>
+      </header>
+      <div id="hostPanelBody" class="host-panel-body"></div>
+    </section>
+  </div>
+
+  <!-- Publish Listing Modal -->
   <div class="modal-backdrop" id="publishBackdrop" hidden>
     <section class="form-modal" role="dialog" aria-modal="true" aria-labelledby="publishTitle">
       <header><div><p class="eyebrow">Nueva vacante</p><h2 id="publishTitle">Publicar piso</h2></div><button class="icon-button" id="closePublish" aria-label="Cerrar">×</button></header>
@@ -344,12 +420,22 @@
             <select name="zone">
               <option value="moncloa">Moncloa · Argüelles</option>
               <option value="chamberi">Chamberí · Ríos Rosas</option>
-              <option value="centro">Centro · Malasaña</option>
+              <option value="centro">Centro · Malasaña / Lavapiés</option>
+              <option value="salamanca">Salamanca · Goya</option>
+              <option value="tetuan">Tetuán · Cuatro Caminos</option>
+              <option value="chamartin">Chamartín · Castellana</option>
               <option value="latina">Latina · Puerta del Ángel</option>
               <option value="retiro">Retiro · Pacífico</option>
+              <option value="vallecas">Vallecas · Puente / Villa</option>
+              <option value="vicalvaro">Vicálvaro · Campus URJC</option>
+              <option value="carabanchel">Carabanchel · Oporto</option>
+              <option value="aravaca">Aravaca · Somosaguas</option>
               <option value="getafe">Getafe · Campus UC3M</option>
+              <option value="leganes">Leganés · Campus UC3M</option>
+              <option value="mostoles">Móstoles · Campus URJC</option>
               <option value="alcobendas">Alcobendas · Campus UAM</option>
               <option value="alcala">Alcalá de Henares · UAH</option>
+              <option value="villanueva">Villanueva de la Cañada · UAX</option>
             </select>
           </label>
           <label>Precio (€/mes)<input required name="price" type="number" min="150" max="2000" placeholder="480"></label>
@@ -420,6 +506,10 @@
         </div>
         <div class="publish-checks">
           <label class="check-row"><input type="checkbox" name="bills"> Gastos incluidos (agua, luz, wifi)</label>
+          <label class="check-row"><input type="checkbox" name="empadronamiento" checked> 📄 Permite empadronamiento (TIE / NIE)</label>
+          <label class="check-row"><input type="checkbox" name="bilingualContract"> 📝 Contrato bilingüe ES/EN</label>
+          <label class="check-row"><input type="checkbox" name="englishHost"> 🗣️ Hablo inglés / acepto estudiantes internacionales</label>
+          <label class="check-row"><input type="checkbox" name="noGuarantor" checked> 🌍 Sin aval bancario español (acepta matrícula universitaria)</label>
           <label class="check-row"><input type="checkbox" name="video"> Incluir recorrido en vídeo tour</label>
           <label class="check-row"><input type="checkbox" name="anonymous"> No compartir mis datos personales (publicar de forma anónima)</label>
         </div>
@@ -428,9 +518,16 @@
     </section>
   </div>
 
+  <!-- Profile, Verification & Rich Compatibility Modal -->
   <div class="modal-backdrop" id="profileBackdrop" hidden>
-    <section class="form-modal small-modal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
-      <header><div><p class="eyebrow">Privacidad y compatibilidad</p><h2 id="profileTitle">Tu perfil</h2></div><button class="icon-button" id="closeProfile" aria-label="Cerrar">×</button></header>
+    <section class="form-modal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+      <header>
+        <div>
+          <p class="eyebrow" data-i18n="profile_eyebrow">Privacidad, verificación y match</p>
+          <h2 id="profileTitle" data-i18n="profile_title">Tu perfil</h2>
+        </div>
+        <button class="icon-button" id="closeProfile" aria-label="Cerrar">×</button>
+      </header>
       <div class="profile-summary">
         <span class="profile-avatar" id="profilePreviewAvatar">AM</span>
         <div>
@@ -438,6 +535,21 @@
           <small id="profilePreviewSub">Estudiante verificada · UCM</small>
         </div>
       </div>
+
+      <div class="verify-box" id="verifyBox">
+        <div class="profile-section-title" style="margin-top:0">Verificación real de estudiante (Escudo Roomie)</div>
+        <p class="verify-status-line" id="verifyStatusLine"></p>
+        <div class="verify-row">
+          <input type="email" id="verifyEmailInput" placeholder="tu.nombre@ucm.es, @ie.edu, @uc3m.es...">
+          <button type="button" class="secondary-button" id="verifyEmailBtn">Validar correo</button>
+        </div>
+        <div class="verify-doc-row">
+          <input type="file" id="verifyDocInput" accept="image/*,.pdf" hidden>
+          <button type="button" class="text-link-btn" id="verifyDocBtn">📎 O subir carné universitario / carta de admisión</button>
+          <small id="verifyDocName"></small>
+        </div>
+      </div>
+
       <form id="profileForm">
         <div class="profile-section-title">Control de privacidad</div>
         <label class="check-row"><input type="checkbox" name="anonymousMode" id="anonymousModeToggle"> Modo discreto: no compartir mis datos personales</label>
@@ -445,7 +557,7 @@
         <label class="check-row"><input type="checkbox" name="university" checked> Mostrar mi universidad</label>
         <label class="check-row"><input type="checkbox" name="contact"> Compartir teléfono con co-inquilinos</label>
 
-        <div class="profile-section-title">Tus hábitos (calculan tu % compatible)</div>
+        <div class="profile-section-title">Tus hábitos e idiomas (calculan tu % compatible)</div>
         <div class="form-row">
           <label>Horario
             <select name="schedule">
@@ -477,68 +589,121 @@
             </select>
           </label>
         </div>
+        <div class="form-row">
+          <label>Tabaco
+            <select name="smoking">
+              <option value="no" selected>No fumador/a</option>
+              <option value="outside">Solo en terraza/balcón</option>
+              <option value="ok">Sin problema</option>
+            </select>
+          </label>
+          <label>Tipo de convivencia
+            <select name="houseEnv">
+              <option value="any" selected>Indiferente</option>
+              <option value="international">Internacional (inglés / Erasmus)</option>
+              <option value="local">Local (practicar español)</option>
+              <option value="mixed">Mixto (españoles + internacionales)</option>
+            </select>
+          </label>
+        </div>
+        <div class="lang-chips-field">
+          <span class="photo-upload-label">Idiomas que hablas</span>
+          <div class="lang-chips-row" id="profileLangChips">
+            <label><input type="checkbox" name="lang" value="ES" checked> ES</label>
+            <label><input type="checkbox" name="lang" value="EN" checked> EN</label>
+            <label><input type="checkbox" name="lang" value="FR"> FR</label>
+            <label><input type="checkbox" name="lang" value="IT"> IT</label>
+            <label><input type="checkbox" name="lang" value="DE"> DE</label>
+            <label><input type="checkbox" name="lang" value="PT"> PT</label>
+          </div>
+        </div>
         <button class="primary-button" type="submit">Guardar preferencias</button>
       </form>
     </section>
   </div>
 
+  <!-- AI Assistant -->
   <aside class="ai-panel" id="aiPanel" aria-label="Asistente IA" hidden>
     <header>
-      <div><p class="eyebrow">Asistente Roomie</p><strong>Tu copiloto de piso</strong></div>
+      <div><p class="eyebrow" data-i18n="ai_title">Asistente Roomie</p><strong>Tu copiloto de piso</strong></div>
       <button class="icon-button" id="closeAi" aria-label="Cerrar">×</button>
     </header>
-    <div class="ai-messages" id="aiMessages">
-      <div class="ai-message">¡Hola! Analizo los pisos según tu universidad, presupuesto y hábitos. Pregúntame lo que necesites o usa un acceso rápido.</div>
-    </div>
-    <div class="ai-suggestions">
-      <button type="button" data-ai="Acabo de llegar a Madrid y estoy perdido, guíame">Soy nuevo en Madrid</button>
-      <button type="button" data-ai="¿Qué pisos están cerca de mi universidad?">Pisos cerca</button>
+    <div class="ai-messages" id="aiMessages"></div>
+    <div class="ai-suggestions" id="aiSuggestions">
+      <button type="button" data-ai="Vengo del extranjero y busco empadronamiento e inglés">🌍 Vengo del extranjero</button>
+      <button type="button" data-ai="Busco piso Erasmus 4-5 meses">🎓 Erasmus 4–5m</button>
       <button type="button" data-ai="¿Cuál es mi mejor compatibilidad?">Mejor match</button>
       <button type="button" data-ai="Quiero vivir sin compartir, ¿qué estudios hay?">Sin compartir</button>
       <button type="button" data-ai="Busco algo barato con gastos incluidos por dinero">Barato y gastos incl.</button>
     </div>
     <form class="ai-form" id="aiForm">
-      <input id="aiInput" type="text" placeholder="Ej: piso barato cerca con vídeo..." autocomplete="off">
+      <input id="aiInput" type="text" placeholder="Ej: piso con empadronamiento y host en inglés..." autocomplete="off">
       <button type="submit" aria-label="Preguntar">↑</button>
     </form>
   </aside>
 
+  <!-- Arrival Guide + Madrid Relocation Checklist Modal -->
   <div class="modal-backdrop" id="arrivalBackdrop" hidden>
-    <section class="form-modal small-modal" role="dialog" aria-modal="true" aria-labelledby="arrivalTitle">
+    <section class="form-modal" role="dialog" aria-modal="true" aria-labelledby="arrivalTitle">
       <header>
-        <div><p class="eyebrow">Llegada rápida a Madrid</p><h2 id="arrivalTitle">¿Acabas de llegar y no sabes por dónde empezar?</h2></div>
+        <div><p class="eyebrow">Llegada rápida a Madrid</p><h2 id="arrivalTitle">¿Acabas de llegar a Madrid?</h2></div>
         <button class="icon-button" id="closeArrival" aria-label="Cerrar">×</button>
       </header>
-      <p class="arrival-intro">En 10 segundos configuramos tu búsqueda, calculamos tiempos reales hasta tu facultad y te mostramos pisos seguros sin sorpresas.</p>
-      <form id="arrivalForm">
-        <label>1. ¿Dónde vas a estudiar?
-          <select name="university" id="arrivalUniversity"></select>
-        </label>
-        <div class="form-row">
-          <label>2. ¿Cómo prefieres vivir?
-            <select name="housingMode">
-              <option value="shared">Compartir piso y conocer gente</option>
-              <option value="solo">Sin compartir (estudio / piso)</option>
-              <option value="any">Me da igual, quiero rapidez</option>
-            </select>
-          </label>
-          <label>3. Presupuesto máximo al mes
-            <select name="budget">
-              <option value="480">Hasta 480 €</option>
-              <option value="550" selected>Hasta 550 €</option>
-              <option value="650">Hasta 650 €</option>
-              <option value="800">Hasta 800 €</option>
-              <option value="1200">Cualquier precio</option>
-            </select>
-          </label>
+
+      <div class="modal-tabs" role="tablist">
+        <button type="button" class="modal-tab active" data-arrival-tab="search" data-i18n="arrival_tab_search">1. Búsqueda guiada</button>
+        <button type="button" class="modal-tab" data-arrival-tab="checklist" data-i18n="arrival_tab_checklist">2. Checklist Madrid</button>
+      </div>
+
+      <div id="arrivalTabSearch">
+        <p class="arrival-intro">En 10 segundos adaptamos filtros, transporte y requisitos legales (empadronamiento, idioma y contrato) a tu perfil.</p>
+        <form id="arrivalForm">
+          <div class="form-row">
+            <label>¿Desde dónde vienes?
+              <select name="origin" id="arrivalOrigin">
+                <option value="spain">Otra ciudad de España</option>
+                <option value="abroad">🌍 Fuera de España (Internacional / Erasmus)</option>
+              </select>
+            </label>
+            <label>¿Dónde vas a estudiar?
+              <select name="university" id="arrivalUniversity"></select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>¿Cómo prefieres vivir?
+              <select name="housingMode">
+                <option value="shared">Compartir piso y conocer gente</option>
+                <option value="solo">Sin compartir (estudio / piso)</option>
+                <option value="any">Me da igual, quiero rapidez</option>
+              </select>
+            </label>
+            <label>Presupuesto máximo al mes
+              <select name="budget">
+                <option value="480">Hasta 480 €</option>
+                <option value="550" selected>Hasta 550 €</option>
+                <option value="650">Hasta 650 €</option>
+                <option value="800">Hasta 800 €</option>
+                <option value="1200">Cualquier precio</option>
+              </select>
+            </label>
+          </div>
+          <label class="check-row"><input type="checkbox" name="bills" checked> Priorizar gastos incluidos (sin sustos en facturas)</label>
+          <label class="check-row"><input type="checkbox" name="availableNow"> Solo pisos disponibles ya (entrada inmediata)</label>
+          <button class="primary-button" type="submit">Encontrar pisos rápidos ahora</button>
+        </form>
+      </div>
+
+      <div id="arrivalTabChecklist" hidden>
+        <div class="checklist-header">
+          <span id="checklistProgressText">0 / 6 pasos completados</span>
+          <div class="checklist-bar"><div class="checklist-bar-fill" id="checklistBarFill"></div></div>
         </div>
-        <label class="check-row"><input type="checkbox" name="bills" checked> Priorizar gastos incluidos (sin sustos en facturas)</label>
-        <label class="check-row"><input type="checkbox" name="availableNow"> Solo pisos disponibles ya (entrada inmediata)</label>
-        <button class="primary-button" type="submit">Encontrar pisos rápidos ahora</button>
-      </form>
+        <div class="checklist-list" id="madridChecklistList"></div>
+      </div>
     </section>
   </div>
 
+  <!-- Safe Reserve Modal -->
   <div class="modal-backdrop" id="reserveBackdrop" hidden>
     <section class="form-modal small-modal" role="dialog" aria-modal="true" aria-labelledby="reserveTitle">
       <header>
@@ -556,6 +721,9 @@
 
   <div class="toast" id="toast" role="status"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="i18n.js"></script>
+  <script src="data.js"></script>
+  <script src="map.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
