@@ -26,3 +26,5 @@ Abre `http://localhost:4173`.
 - Asistente Roomie básico
 - Publicación de vacantes
 - Diseño responsive para móvil y escritorio
+
+god

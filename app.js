@@ -52,7 +52,9 @@ const ZONE_COORDS = {
   centro: [40.4258, -3.7052],
   latina: [40.4136, -3.7262],
   retiro: [40.4068, -3.6745],
-  getafe: [40.3082, -3.7327]
+  getafe: [40.3082, -3.7327],
+  alcobendas: [40.5415, -3.6420],
+  alcala: [40.4832, -3.3685]
 };
 
 const ZONE_LABELS = {
@@ -61,7 +63,9 @@ const ZONE_LABELS = {
   centro: "Centro · Malasaña",
   latina: "Latina · Puerta del Ángel",
   retiro: "Retiro · Pacífico",
-  getafe: "Getafe · Centro"
+  getafe: "Getafe · Centro",
+  alcobendas: "Alcobendas · UAM",
+  alcala: "Alcalá de Henares · UAH"
 };
 
 const INITIAL_LISTINGS = [
@@ -630,12 +634,129 @@ const METRO_LINES = [
   { id: "L11", label: "L11", color: "#008e5b", stations: ["Plaza Elíptica", "Abrantes", "Pan Bendito", "San Francisco", "Carabanchel Alto", "La Peseta", "La Fortuna"] }
 ];
 
+const CERCANIAS_STATIONS = {
+  "Chamartín-Clara Campoamor": [40.4721, -3.6824],
+  "Nuevos Ministerios": [40.4464, -3.6921],
+  "Recoletos": [40.4209, -3.6908],
+  "Sol": [40.4169, -3.7035],
+  "Atocha": [40.4065, -3.6905],
+  "Méndez Álvaro": [40.3958, -3.6778],
+  "Delicias": [40.3992, -3.6937],
+  "Pirámides": [40.4021, -3.7114],
+  "Príncipe Pío": [40.4210, -3.7204],
+  "Embajadores": [40.4051, -3.7026],
+  "Laguna": [40.3991, -3.7446],
+  "Aluche": [40.3855, -3.7606],
+  "Fuencarral": [40.4945, -3.6860],
+  "Cantoblanco Universidad": [40.5446, -3.6997],
+  "Universidad Pontificia de Comillas": [40.5535, -3.6845],
+  "Valdelasfuentes": [40.5478, -3.6552],
+  "Alcobendas-S.S. Reyes": [40.5472, -3.6365],
+  "El Goloso": [40.5673, -3.7120],
+  "Tres Cantos": [40.6001, -3.7131],
+  "Villaverde Bajo": [40.3515, -3.6838],
+  "Villaverde Alto": [40.3413, -3.7118],
+  "Las Margaritas-Universidad": [40.3230, -3.7294],
+  "Getafe Centro": [40.3095, -3.7327],
+  "Getafe Sector 3": [40.2903, -3.7418],
+  "Parla": [40.2400, -3.7681],
+  "San Cristóbal Industrial": [40.3348, -3.6908],
+  "Getafe Industrial": [40.3039, -3.7117],
+  "Pinto": [40.2432, -3.6989],
+  "Valdemoro": [40.1886, -3.6697],
+  "Móstoles-El Soto": [40.3292, -3.8824],
+  "Móstoles": [40.3223, -3.8648],
+  "Las Retamas": [40.3414, -3.8414],
+  "Alcorcón": [40.3501, -3.8299],
+  "San José de Valderas": [40.3578, -3.8091],
+  "Cuatro Vientos": [40.3769, -3.7916],
+  "Las Águilas": [40.3792, -3.7764],
+  "Fanjul": [40.3822, -3.7685],
+  "Doce de Octubre": [40.3746, -3.6960],
+  "Orcasitas": [40.3652, -3.7042],
+  "Puente Alcocer": [40.3484, -3.7097],
+  "Zarzaquemada": [40.3358, -3.7460],
+  "Leganés": [40.3290, -3.7712],
+  "Parque Polvoranca": [40.3112, -3.7824],
+  "La Serna": [40.2943, -3.7905],
+  "Fuenlabrada": [40.2842, -3.7995],
+  "Humanes": [40.2564, -3.8286],
+  "Asamblea de Madrid-Entrevías": [40.3822, -3.6710],
+  "El Pozo": [40.3758, -3.6581],
+  "Vallecas": [40.3808, -3.6242],
+  "Santa Eugenia": [40.3806, -3.6062],
+  "Vicálvaro": [40.3948, -3.5994],
+  "Coslada": [40.4237, -3.5625],
+  "San Fernando": [40.4398, -3.5284],
+  "Torrejón de Ardoz": [40.4552, -3.4789],
+  "Soto del Henares": [40.4648, -3.4439],
+  "La Garena": [40.4793, -3.3958],
+  "Alcalá de Henares": [40.4892, -3.3669],
+  "Alcalá de Henares Universidad": [40.5060, -3.3372],
+  "Aravaca": [40.4487, -3.7848],
+  "Pozuelo": [40.4472, -3.8065],
+  "El Barrial-C.C. Pozuelo": [40.4631, -3.8281],
+  "Majadahonda": [40.4659, -3.8548],
+  "Las Rozas": [40.4930, -3.8758],
+  "Pinar de las Rozas": [40.5262, -3.8902],
+  "Pitis": [40.4950, -3.7273],
+  "Mirasierra-Paco de Lucía": [40.4995, -3.7098],
+  "Ramón y Cajal": [40.4910, -3.6948],
+  "Fuente de la Mora": [40.4848, -3.6634],
+  "Valdebebas": [40.4832, -3.6164],
+  "Aeropuerto T4": [40.4918, -3.5932]
+};
+
+const CERCANIAS_CAMPUS_NOTES = {
+  "Cantoblanco Universidad": "Acceso directo Campus UAM Cantoblanco",
+  "Las Margaritas-Universidad": "Campus UC3M Getafe (5 min a pie)",
+  "Getafe Centro": "Campus UC3M Getafe (8 min a pie)",
+  "Leganés": "Campus UC3M Leganés (6 min a pie)",
+  "Móstoles-El Soto": "Campus URJC Móstoles (8 min a pie)",
+  "Alcalá de Henares": "UAH Facultades Casco Histórico",
+  "Alcalá de Henares Universidad": "UAH Campus Científico-Tecnológico",
+  "Vicálvaro": "Campus URJC Vicálvaro",
+  "Vallecas": "UPM Campus Sur (Vallecas)",
+  "Universidad Pontificia de Comillas": "Campus Comillas Cantoblanco"
+};
+
+const CERCANIAS_LINES = [
+  { id: "C-1", label: "C-1", color: "#75b6e0", stations: ["Príncipe Pío", "Pirámides", "Delicias", "Méndez Álvaro", "Atocha", "Recoletos", "Nuevos Ministerios", "Chamartín-Clara Campoamor", "Fuente de la Mora", "Valdebebas", "Aeropuerto T4"] },
+  { id: "C-2", label: "C-2", color: "#00954c", stations: ["Chamartín-Clara Campoamor", "Nuevos Ministerios", "Recoletos", "Atocha", "Asamblea de Madrid-Entrevías", "El Pozo", "Vallecas", "Santa Eugenia", "Vicálvaro", "Coslada", "San Fernando", "Torrejón de Ardoz", "Soto del Henares", "La Garena", "Alcalá de Henares", "Alcalá de Henares Universidad"] },
+  { id: "C-3", label: "C-3", color: "#8b2682", stations: ["Chamartín-Clara Campoamor", "Nuevos Ministerios", "Sol", "Atocha", "Villaverde Bajo", "San Cristóbal Industrial", "Getafe Industrial", "Pinto", "Valdemoro"] },
+  { id: "C-4a", label: "C-4a", color: "#00529b", stations: ["Parla", "Getafe Sector 3", "Getafe Centro", "Las Margaritas-Universidad", "Villaverde Alto", "Villaverde Bajo", "Atocha", "Sol", "Nuevos Ministerios", "Chamartín-Clara Campoamor", "Fuencarral", "Cantoblanco Universidad", "Universidad Pontificia de Comillas", "Valdelasfuentes", "Alcobendas-S.S. Reyes"] },
+  { id: "C-4b", label: "C-4b", color: "#2c74b3", stations: ["Cantoblanco Universidad", "El Goloso", "Tres Cantos"] },
+  { id: "C-5", label: "C-5", color: "#f9b000", stations: ["Móstoles-El Soto", "Móstoles", "Las Retamas", "Alcorcón", "San José de Valderas", "Cuatro Vientos", "Las Águilas", "Fanjul", "Aluche", "Laguna", "Embajadores", "Atocha", "Méndez Álvaro", "Doce de Octubre", "Orcasitas", "Puente Alcocer", "Villaverde Alto", "Zarzaquemada", "Leganés", "Parque Polvoranca", "La Serna", "Fuenlabrada", "Humanes"] },
+  { id: "C-7", label: "C-7", color: "#e30613", stations: ["Alcalá de Henares", "La Garena", "Soto del Henares", "Torrejón de Ardoz", "San Fernando", "Coslada", "Vicálvaro", "Santa Eugenia", "Vallecas", "El Pozo", "Asamblea de Madrid-Entrevías", "Atocha", "Recoletos", "Nuevos Ministerios", "Chamartín-Clara Campoamor", "Ramón y Cajal", "Mirasierra-Paco de Lucía", "Pitis", "Las Rozas", "Majadahonda", "El Barrial-C.C. Pozuelo", "Pozuelo", "Aravaca", "Príncipe Pío"] },
+  { id: "C-10", label: "C-10", color: "#8ec31f", stations: ["Pinar de las Rozas", "Las Rozas", "Majadahonda", "El Barrial-C.C. Pozuelo", "Pozuelo", "Aravaca", "Príncipe Pío", "Pirámides", "Delicias", "Méndez Álvaro", "Atocha", "Recoletos", "Nuevos Ministerios", "Chamartín-Clara Campoamor", "Fuente de la Mora", "Valdebebas", "Aeropuerto T4"] }
+];
+
+function buildStationLinesIndex(lines) {
+  const index = new Map();
+  lines.forEach((line) => {
+    line.stations.forEach((name) => {
+      if (!index.has(name)) index.set(name, []);
+      const arr = index.get(name);
+      if (!arr.some((x) => x.id === line.id)) {
+        arr.push({ id: line.id, label: line.label, color: line.color });
+      }
+    });
+  });
+  return index;
+}
+
+const METRO_STATION_LINES = buildStationLinesIndex(METRO_LINES);
+const CERCANIAS_STATION_LINES = buildStationLinesIndex(CERCANIAS_LINES);
+
 const DEFAULT_STATE = {
   university: "complutense",
   referencePoint: { mode: "university", presetId: "sol", label: "", latlng: null },
   showMetro: false,
   activeMetroLine: "all",
-  favorites: [1],
+  showCercanias: false,
+  activeCercaniasLine: "all",
+  favorites: [1, 3],
+  compareIds: null,
   unlockedPrivateIds: [],
   customListings: [],
   customReviews: {},
@@ -694,7 +815,17 @@ function loadState() {
 
 let state = loadState();
 function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    showToast("Almacenamiento local lleno: reduce el número o tamaño de fotos.");
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
+  ));
 }
 
 const $ = (s) => document.querySelector(s);
@@ -708,12 +839,20 @@ let isPickingMapPoint = false;
 let madridMap = null;
 let listingMarkersLayer = null;
 let metroLayerGroup = null;
+let cercaniasLayerGroup = null;
 let refPointMarker = null;
 let radiusCircle = null;
 let routePolyline = null;
 let videoTimer = null;
 let videoStep = 0;
 let videoPlaying = false;
+let compareCollapsed = false;
+let uploadedPublishPhotos = [];
+let addressSearchTimer = null;
+let addressAbortController = null;
+let addressResults = [];
+let activeSuggestionIndex = -1;
+const nominatimCache = new Map();
 
 function getAllListings() {
   const combined = [...state.customListings, ...INITIAL_LISTINGS];
@@ -751,9 +890,11 @@ function getActiveReferencePoint() {
   }
   if (rp.mode === "custom" && Array.isArray(rp.latlng) && rp.latlng.length === 2) {
     const [lat, lng] = rp.latlng;
+    const label = rp.label || `Punto fijado (${lat.toFixed(3)}, ${lng.toFixed(3)})`;
+    const short = rp.short || (rp.label ? rp.label.split(",")[0].slice(0, 18) : "Punto fijado");
     return {
-      label: rp.label || `Punto fijado (${lat.toFixed(3)}, ${lng.toFixed(3)})`,
-      short: "Punto fijado",
+      label,
+      short,
       latlng: rp.latlng,
       mode: "custom",
       isCustom: true
@@ -769,6 +910,61 @@ function computeCommute(listing, refPoint) {
   const minutes = Math.max(5, Math.min(70, Math.round(4 + distanceKm * 2.8)));
   const proximity = minutes <= 15 ? "near" : minutes <= 25 ? "medium" : "far";
   return { commute: minutes, distanceKm, proximity };
+}
+
+function findNearestStation(coords, stationsMap, linesIndex, mode) {
+  let bestName = "";
+  let bestDist = Infinity;
+  for (const [name, pos] of Object.entries(stationsMap)) {
+    const d = haversineKm(coords, pos);
+    if (d < bestDist) {
+      bestDist = d;
+      bestName = name;
+    }
+  }
+  const distanceKm = +bestDist.toFixed(2);
+  const walkMinutes = Math.max(1, Math.round(bestDist * 15.5));
+  const lines = linesIndex.get(bestName) || [];
+  return {
+    mode,
+    icon: mode === "cercanias" ? "🚆" : "🚇",
+    name: bestName,
+    coords: stationsMap[bestName],
+    distanceKm,
+    walkMinutes,
+    lines
+  };
+}
+
+function getListingTransitInfo(coords) {
+  const nearestMetro = findNearestStation(coords, METRO_STATIONS, METRO_STATION_LINES, "metro");
+  const nearestCercanias = findNearestStation(coords, CERCANIAS_STATIONS, CERCANIAS_STATION_LINES, "cercanias");
+  const primary = (nearestMetro.distanceKm <= 1.8 || nearestMetro.distanceKm <= nearestCercanias.distanceKm)
+    ? nearestMetro
+    : nearestCercanias;
+  return { nearestMetro, nearestCercanias, primaryTransit: primary };
+}
+
+function renderTransitBadges(lines) {
+  return (lines || []).map((l) => {
+    const dark = l.id === "L3" || l.id === "C-5" ? " dark-text" : "";
+    return `<span class="transit-line-badge${dark}" style="background:${l.color}">${l.label}</span>`;
+  }).join("");
+}
+
+function getListingStayMeta(listing) {
+  const availStr = (listing.specs?.available || "").toLowerCase();
+  const availabilityType = listing.availabilityType ||
+    (availStr.includes("sept") || availStr.includes("agosto") || availStr.includes("octub") ? "september" : "now");
+
+  let minStayMonths = Number(listing.minStayMonths);
+  if (!Number.isFinite(minStayMonths) || minStayMonths <= 0) {
+    const match = String(listing.conditions?.minStay || "").match(/(\d+)/);
+    minStayMonths = match ? Number(match[1]) : 5;
+  }
+  const acceptsSemester = minStayMonths <= 5;
+  const availabilityLabel = availabilityType === "now" ? "Disponible ya" : (listing.specs?.available || "Septiembre");
+  return { availabilityType, minStayMonths, acceptsSemester, availabilityLabel };
 }
 
 function computeCompatibility(listing) {
@@ -795,11 +991,26 @@ function enrichListing(raw) {
   const ref = getActiveReferencePoint();
   const coords = getListingCoords(raw);
   const { commute, distanceKm, proximity } = computeCommute(raw, ref);
+  const { nearestMetro, nearestCercanias, primaryTransit } = getListingTransitInfo(coords);
+  const stayMeta = getListingStayMeta(raw);
   const compatibility = computeCompatibility(raw);
   const extraReviews = state.customReviews[raw.id] || [];
   const reviews = [...extraReviews, ...(raw.reviews || [])];
   const unlocked = raw.public || raw.isMine || state.unlockedPrivateIds.includes(raw.id);
-  return { ...raw, markers: coords, commute, distanceKm, proximity, compatibility, reviews, unlocked };
+  return {
+    ...raw,
+    markers: coords,
+    commute,
+    distanceKm,
+    proximity,
+    nearestMetro,
+    nearestCercanias,
+    primaryTransit,
+    stayMeta,
+    compatibility,
+    reviews,
+    unlocked
+  };
 }
 
 const PARTNER_AD = {
@@ -906,18 +1117,203 @@ function setPickingMapPoint(active) {
   if (mapEl) mapEl.classList.toggle("picking-point", active);
 }
 
-function setCustomReferencePoint(latlng, label = "") {
+function setCustomReferencePoint(latlng, label = "", shortLabel = "") {
+  const cleanLabel = label || `Punto en mapa (${latlng[0].toFixed(3)}, ${latlng[1].toFixed(3)})`;
+  const cleanShort = shortLabel || (label ? label.split(",")[0].trim().slice(0, 18) : "Punto fijado");
   state.referencePoint = {
     mode: "custom",
     presetId: "",
-    label: label || `Punto en mapa (${latlng[0].toFixed(3)}, ${latlng[1].toFixed(3)})`,
+    label: cleanLabel,
+    short: cleanShort,
     latlng
   };
   saveState();
   setPickingMapPoint(false);
   setView("search");
   if (madridMap) madridMap.panTo(latlng);
-  showToast(`Punto de referencia fijado (${latlng[0].toFixed(3)}, ${latlng[1].toFixed(3)})`);
+  showToast(`Referencia fijada: ${cleanLabel}`);
+}
+
+/* OpenStreetMap Nominatim Address Search (Comunidad de Madrid) */
+function searchLocalPlaces(query) {
+  const q = query.trim().toLowerCase();
+  if (q.length < 2) return [];
+  const matches = [];
+
+  UNIVERSITIES.forEach((u) => {
+    if (u.name.toLowerCase().includes(q) || u.short.toLowerCase().includes(q)) {
+      matches.push({ title: u.name, subtitle: "Universidad / Campus · Madrid", tag: "Campus", latlng: u.coords, short: u.short });
+    }
+  });
+  Object.values(REFERENCE_PRESETS).forEach((p) => {
+    if (p.label.toLowerCase().includes(q) || p.short.toLowerCase().includes(q)) {
+      matches.push({ title: p.label, subtitle: p.group, tag: "Zona", latlng: p.latlng, short: p.short });
+    }
+  });
+  Object.entries(METRO_STATIONS).forEach(([name, coords]) => {
+    if (name.toLowerCase().includes(q)) {
+      const lines = (METRO_STATION_LINES.get(name) || []).map((l) => l.label).join(", ");
+      matches.push({ title: `Metro ${name}`, subtitle: `Boca de Metro · ${lines}`, tag: "Metro", latlng: coords, short: name });
+    }
+  });
+  Object.entries(CERCANIAS_STATIONS).forEach(([name, coords]) => {
+    if (name.toLowerCase().includes(q)) {
+      const lines = (CERCANIAS_STATION_LINES.get(name) || []).map((l) => l.label).join(", ");
+      matches.push({ title: `Cercanías ${name}`, subtitle: `Renfe Cercanías · ${lines}`, tag: "Tren", latlng: coords, short: name.split("-")[0] });
+    }
+  });
+
+  return matches.slice(0, 3);
+}
+
+function formatNominatimItem(item) {
+  const addr = item.address || {};
+  const primary = item.name ||
+    [addr.road, addr.house_number].filter(Boolean).join(" ") ||
+    (item.display_name || "").split(",")[0].trim();
+  const area = addr.suburb || addr.neighbourhood || addr.city_district || addr.city || addr.town || addr.village || "Comunidad de Madrid";
+  const short = primary.slice(0, 18);
+  return {
+    title: primary,
+    subtitle: `${area} · OpenStreetMap`,
+    tag: "Calle",
+    latlng: [parseFloat(item.lat), parseFloat(item.lon)],
+    short
+  };
+}
+
+function hideAddressSuggestions() {
+  const box = $("#addressSuggestions");
+  const input = $("#addressSearchInput");
+  if (box) box.hidden = true;
+  if (input) input.setAttribute("aria-expanded", "false");
+  activeSuggestionIndex = -1;
+}
+
+function renderAddressSuggestions(items, emptyMessage = "") {
+  const box = $("#addressSuggestions");
+  const input = $("#addressSearchInput");
+  if (!box || !input) return;
+  addressResults = items;
+  activeSuggestionIndex = -1;
+
+  if (!items.length) {
+    if (emptyMessage) {
+      box.innerHTML = `<div class="address-suggestion-empty">${escapeHtml(emptyMessage)}</div>`;
+      box.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+    } else {
+      hideAddressSuggestions();
+    }
+    return;
+  }
+
+  box.innerHTML = items.map((item, idx) => `
+    <button type="button" class="address-suggestion-item" role="option" data-addr-idx="${idx}">
+      <strong><span class="address-suggestion-tag">${escapeHtml(item.tag)}</span>${escapeHtml(item.title)}</strong>
+      <small>${escapeHtml(item.subtitle)}</small>
+    </button>
+  `).join("");
+  box.hidden = false;
+  input.setAttribute("aria-expanded", "true");
+
+  box.querySelectorAll("[data-addr-idx]").forEach((btn) => {
+    btn.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      selectAddressSuggestion(Number(btn.dataset.addrIdx));
+    });
+  });
+}
+
+function selectAddressSuggestion(index) {
+  const item = addressResults[index];
+  if (!item || !Array.isArray(item.latlng)) return;
+  const input = $("#addressSearchInput");
+  if (input) input.value = item.title;
+  hideAddressSuggestions();
+  setCustomReferencePoint(item.latlng, item.title, item.short);
+  if (madridMap) madridMap.setView(item.latlng, 13);
+}
+
+async function fetchNominatimMadrid(query) {
+  const key = query.trim().toLowerCase();
+  if (nominatimCache.has(key)) return nominatimCache.get(key);
+
+  if (addressAbortController) addressAbortController.abort();
+  addressAbortController = new AbortController();
+
+  const url = new URL("https://nominatim.openstreetmap.org/search");
+  url.searchParams.set("format", "jsonv2");
+  url.searchParams.set("addressdetails", "1");
+  url.searchParams.set("limit", "6");
+  url.searchParams.set("countrycodes", "es");
+  url.searchParams.set("viewbox", "-4.58,41.16,-3.05,39.88");
+  url.searchParams.set("bounded", "1");
+  url.searchParams.set("accept-language", "es");
+  url.searchParams.set("q", query);
+
+  const response = await fetch(url.toString(), {
+    headers: { Accept: "application/json" },
+    signal: addressAbortController.signal
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const data = await response.json();
+  const formatted = (Array.isArray(data) ? data : [])
+    .filter((d) => d.lat && d.lon)
+    .map(formatNominatimItem);
+  nominatimCache.set(key, formatted);
+  return formatted;
+}
+
+function handleAddressInput(rawQuery) {
+  const query = rawQuery.trim();
+  clearTimeout(addressSearchTimer);
+  const spinner = $("#addressSpinner");
+
+  if (query.length < 2) {
+    if (spinner) spinner.hidden = true;
+    hideAddressSuggestions();
+    return;
+  }
+
+  const localMatches = searchLocalPlaces(query);
+  if (localMatches.length) {
+    renderAddressSuggestions(localMatches);
+  }
+
+  if (query.length < 3) {
+    if (spinner) spinner.hidden = true;
+    return;
+  }
+
+  addressSearchTimer = setTimeout(async () => {
+    if (spinner) spinner.hidden = false;
+    try {
+      const remote = await fetchNominatimMadrid(query);
+      const seen = new Set();
+      const merged = [...remote, ...localMatches].filter((item) => {
+        const k = item.title.toLowerCase();
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      }).slice(0, 7);
+
+      if ($("#addressSearchInput")?.value.trim() !== query) return;
+      renderAddressSuggestions(
+        merged,
+        merged.length ? "" : "No encontramos esa dirección en la Comunidad de Madrid."
+      );
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      if (localMatches.length) {
+        renderAddressSuggestions(localMatches);
+      } else {
+        renderAddressSuggestions([], "Sin conexión con OpenStreetMap. Prueba un nodo o fija un punto en el mapa.");
+      }
+    } finally {
+      if (spinner) spinner.hidden = true;
+    }
+  }, 360);
 }
 
 function initMadridMap() {
@@ -950,6 +1346,7 @@ function initMadridMap() {
   });
 
   metroLayerGroup = L.layerGroup().addTo(madridMap);
+  cercaniasLayerGroup = L.layerGroup().addTo(madridMap);
   listingMarkersLayer = L.layerGroup().addTo(madridMap);
 
   madridMap.on("click", (e) => {
@@ -1044,9 +1441,101 @@ function renderMetroLayer() {
   });
 }
 
+function renderCercaniasLinesBar() {
+  const bar = $("#cercaniasLinesBar");
+  const toggleBtn = $("#cercaniasToggleBtn");
+  const stateTag = $("#cercaniasStateTag");
+  const active = Boolean(state.showCercanias);
+
+  if (toggleBtn) {
+    toggleBtn.classList.toggle("cercanias-active", active);
+    toggleBtn.setAttribute("aria-pressed", String(active));
+  }
+  if (stateTag) stateTag.textContent = active ? "Activo" : "Oculto";
+  if (!bar) return;
+
+  bar.hidden = !active;
+  if (!active) return;
+
+  const pills = [
+    `<button type="button" class="metro-line-pill ${state.activeCercaniasLine === "all" ? "active" : ""}" data-cercanias-line="all">Todas (C-1 a C-10)</button>`,
+    ...CERCANIAS_LINES.map((line) =>
+      `<button type="button" class="metro-line-pill ${state.activeCercaniasLine === line.id ? "active" : ""}" data-cercanias-line="${line.id}"><i style="background:${line.color}"></i>${line.label}</button>`
+    )
+  ];
+  bar.innerHTML = pills.join("");
+  bar.querySelectorAll("[data-cercanias-line]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.activeCercaniasLine = btn.dataset.cercaniasLine;
+      saveState();
+      renderCercaniasLayer();
+    });
+  });
+}
+
+function renderCercaniasLayer() {
+  renderCercaniasLinesBar();
+  if (!madridMap || !cercaniasLayerGroup) return;
+  cercaniasLayerGroup.clearLayers();
+  if (!state.showCercanias) return;
+
+  const linesToShow = state.activeCercaniasLine === "all"
+    ? CERCANIAS_LINES
+    : CERCANIAS_LINES.filter((l) => l.id === state.activeCercaniasLine);
+
+  const stationLinesMap = new Map();
+  linesToShow.forEach((line) => {
+    const coords = line.stations.map((name) => CERCANIAS_STATIONS[name]).filter(Boolean);
+    if (coords.length >= 2) {
+      L.polyline(coords, {
+        color: "#ffffff",
+        weight: 6.5,
+        opacity: 0.72,
+        lineJoin: "round"
+      }).addTo(cercaniasLayerGroup);
+      L.polyline(coords, {
+        color: line.color,
+        weight: 4,
+        opacity: 0.92,
+        dashArray: "9 4",
+        lineJoin: "round"
+      }).addTo(cercaniasLayerGroup);
+    }
+    line.stations.forEach((name) => {
+      if (!CERCANIAS_STATIONS[name]) return;
+      if (!stationLinesMap.has(name)) stationLinesMap.set(name, []);
+      const existing = stationLinesMap.get(name);
+      if (!existing.some((x) => x.id === line.id)) existing.push(line);
+    });
+  });
+
+  stationLinesMap.forEach((lines, name) => {
+    const pos = CERCANIAS_STATIONS[name];
+    const primaryColor = lines.length > 1 ? "#d62828" : lines[0].color;
+    const isInterchange = lines.length > 1;
+    const icon = L.divIcon({
+      className: "leaflet-div-icon",
+      iconSize: isInterchange ? [19, 19] : [15, 15],
+      iconAnchor: isInterchange ? [9.5, 9.5] : [7.5, 7.5],
+      html: `<div class="cercanias-station-pin ${isInterchange ? "interchange" : ""}" style="background:${primaryColor}">C</div>`
+    });
+    const badges = lines.map((l) => {
+      const darkStyle = l.id === "C-5" ? ";color:#1b221e" : "";
+      return `<span style="background:${l.color}${darkStyle}">${l.label}</span>`;
+    }).join("");
+    const campusNote = CERCANIAS_CAMPUS_NOTES[name]
+      ? `<div class="cercanias-popup-campus">🎓 ${CERCANIAS_CAMPUS_NOTES[name]}</div>`
+      : "";
+    const marker = L.marker(pos, { icon, zIndexOffset: 240 }).addTo(cercaniasLayerGroup);
+    marker.bindTooltip(`🚆 ${name} · ${lines.map((l) => l.label).join(", ")}`, { direction: "top", offset: [0, -8] });
+    marker.bindPopup(`<div class="metro-popup"><strong>🚆 Cercanías Renfe · ${name}</strong><div class="metro-popup-badges">${badges}</div>${campusNote}</div>`);
+  });
+}
+
 function renderMadridMap(list) {
   syncReferencePointUI();
   renderMetroLayer();
+  renderCercaniasLayer();
   if (!madridMap) return;
 
   const ref = getActiveReferencePoint();
@@ -1134,12 +1623,17 @@ function getFilteredListings() {
   const proximity = $("#proximity").value;
   const maxKm = proximity.endsWith("km") ? parseFloat(proximity) : null;
   const maxPrice = Number($("#budget").value);
+  const availability = $("#filterAvailability")?.value || "all";
+  const stay = $("#filterStay")?.value || "all";
   const checked = [...document.querySelectorAll("#filters input[value]:checked")].map((i) => i.value);
 
   const filtered = all.filter((l) => {
     if (maxKm !== null && l.distanceKm > maxKm) return false;
     if (maxKm === null && proximity !== "all" && l.proximity !== proximity) return false;
     if (l.price > maxPrice) return false;
+    if (availability !== "all" && l.stayMeta.availabilityType !== availability) return false;
+    if (stay === "semester" && !l.stayMeta.acceptsSemester) return false;
+    if (stay === "full-year" && l.stayMeta.minStayMonths < 6) return false;
     if (checked.includes("shared") && !checked.includes("solo") && l.housingType !== "shared") return false;
     if (checked.includes("solo") && !checked.includes("shared") && l.housingType !== "solo") return false;
     if (checked.includes("verified") && !l.verified) return false;
@@ -1162,16 +1656,224 @@ function sortListings(list) {
   return copy.sort((a, b) => b.compatibility - a.compatibility);
 }
 
+function syncCompareIds(favList) {
+  const validIds = new Set(favList.map((l) => l.id));
+  if (!Array.isArray(state.compareIds)) {
+    state.compareIds = favList.slice(0, Math.min(3, favList.length)).map((l) => l.id);
+    return;
+  }
+  state.compareIds = state.compareIds.filter((id) => validIds.has(id)).slice(0, 3);
+}
+
+function toggleCompareListing(id) {
+  const current = Array.isArray(state.compareIds) ? [...state.compareIds] : [];
+  const idx = current.indexOf(id);
+  if (idx >= 0) {
+    current.splice(idx, 1);
+    state.compareIds = current;
+  } else {
+    if (current.length >= 3) {
+      showToast("Puedes comparar un máximo de 3 pisos a la vez");
+      return;
+    }
+    state.compareIds = [...current, id];
+  }
+  saveState();
+  render();
+}
+
+function renderFavoritesComparator(favList) {
+  const panel = $("#comparePanel");
+  if (!panel) return;
+  if (currentView !== "favorites" || favList.length === 0) {
+    panel.hidden = true;
+    panel.innerHTML = "";
+    return;
+  }
+
+  syncCompareIds(favList);
+  panel.hidden = false;
+
+  if (favList.length < 2) {
+    panel.innerHTML = `
+      <div class="compare-header">
+        <div>
+          <h3>⚖️ Comparador de favoritos</h3>
+          <p>Compara 2 o 3 pisos lado a lado antes de decidir</p>
+        </div>
+      </div>
+      <div class="compare-hint-box">
+        <span>Guarda 1 o 2 pisos más con el corazón (♡) para comparar coste real, metro cercano, distancia, fianza y compatibilidad.</span>
+        <button type="button" class="secondary-button" id="compareExploreBtn">Explorar pisos</button>
+      </div>`;
+    $("#compareExploreBtn")?.addEventListener("click", () => setView("search"));
+    return;
+  }
+
+  const ref = getActiveReferencePoint();
+  const selectedListings = state.compareIds
+    .map((id) => favList.find((l) => l.id === id))
+    .filter(Boolean);
+
+  const selectorPills = favList.map((l) => {
+    const active = state.compareIds.includes(l.id);
+    const shortTitle = escapeHtml(l.title.length > 26 ? `${l.title.slice(0, 26)}…` : l.title);
+    return `<button type="button" class="compare-pill ${active ? "selected" : ""}" data-compare-pill="${l.id}">${active ? "✓" : "+"} ${shortTitle} (${l.price} €)</button>`;
+  }).join("");
+
+  let bodyHtml = "";
+  if (compareCollapsed) {
+    bodyHtml = "";
+  } else if (selectedListings.length < 2) {
+    bodyHtml = `<div class="compare-hint-box"><span>Selecciona al menos 2 pisos arriba para ver la tabla comparativa.</span></div>`;
+  } else {
+    const costs = selectedListings.map((l) => getMonthlyCostInfo(l));
+    const minTotalCost = Math.min(...costs.map((c) => c.totalMonthly));
+    const minDist = Math.min(...selectedListings.map((l) => l.distanceKm));
+    const maxCompat = Math.max(...selectedListings.map((l) => l.compatibility));
+
+    const headerCols = selectedListings.map((l) => `
+      <th>
+        <div class="compare-col-head">
+          <div class="compare-thumb" style="background-image:url('${l.images[0]}')">
+            <button type="button" class="compare-remove" data-compare-remove="${l.id}" aria-label="Quitar del comparador">×</button>
+          </div>
+          <span class="compare-col-title">${escapeHtml(l.title)}</span>
+          <span class="compare-col-sub">${escapeHtml(l.unlocked ? l.district : ZONE_LABELS[l.zone] || l.district)}</span>
+        </div>
+      </th>`).join("");
+
+    const costCols = selectedListings.map((l, idx) => {
+      const c = costs[idx];
+      const best = c.totalMonthly === minTotalCost;
+      return `<td class="${best ? "compare-best" : ""}">
+        <strong>${c.totalMonthly} €/mes</strong><br>
+        <small style="color:var(--muted)">${l.price} € ${l.bills ? "· gastos incl." : `+ ~${c.estimatedBills} € gastos`}</small>
+        ${best ? '<br><span class="compare-best-tag">Mejor precio real</span>' : ""}
+      </td>`;
+    }).join("");
+
+    const distCols = selectedListings.map((l) => {
+      const best = l.distanceKm === minDist;
+      return `<td class="${best ? "compare-best" : ""}">
+        <strong>${l.distanceKm} km · ${l.commute} min</strong><br>
+        ${proximityLabel(l.proximity)}
+        ${best ? '<br><span class="compare-best-tag">Más cerca</span>' : ""}
+      </td>`;
+    }).join("");
+
+    const transitCols = selectedListings.map((l) => {
+      const t = l.primaryTransit;
+      return `<td>
+        <strong>${t.icon} ${escapeHtml(t.name)}</strong><br>
+        <small style="color:var(--muted)">a ${t.walkMinutes} min a pie</small>
+        <div class="transit-badges" style="margin-top:4px">${renderTransitBadges(t.lines)}</div>
+      </td>`;
+    }).join("");
+
+    const stayCols = selectedListings.map((l) => `
+      <td>
+        <strong>${escapeHtml(l.stayMeta.availabilityLabel)}</strong><br>
+        <small style="color:var(--muted)">Mín. ${escapeHtml(l.conditions?.minStay || `${l.stayMeta.minStayMonths} meses`)}</small>
+      </td>`).join("");
+
+    const depositCols = selectedListings.map((l) => {
+      const fee = getBookingFee(l);
+      return `<td>
+        <strong>${escapeHtml(l.conditions?.deposit || "1 mes")}</strong><br>
+        <small style="color:var(--muted)">Reserva: ${escapeHtml(fee.label)}</small>
+      </td>`;
+    }).join("");
+
+    const compatCols = selectedListings.map((l) => {
+      const best = l.compatibility === maxCompat;
+      return `<td class="${best ? "compare-best" : ""}">
+        <strong>${l.compatibility}% compatible</strong><br>
+        <small style="color:var(--muted)">${l.housingType === "solo" ? "Sin compartir" : `${l.roommates} comp.`} · ${l.verified ? "✓ Verificado" : "Sin verificar"}</small>
+        ${best ? '<br><span class="compare-best-tag">Mejor match</span>' : ""}
+      </td>`;
+    }).join("");
+
+    const actionCols = selectedListings.map((l) => `
+      <td>
+        <div class="compare-actions-cell">
+          <button type="button" class="secondary-button" data-compare-detail="${l.id}">Ver ficha</button>
+          <button type="button" class="primary-button" style="width:auto;height:auto" data-compare-chat="${l.id}">Chatear</button>
+        </div>
+      </td>`).join("");
+
+    bodyHtml = `
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Criterio</th>
+              ${headerCols}
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th>Coste real / mes</th>${costCols}</tr>
+            <tr><th>Distancia (${escapeHtml(ref.short)})</th>${distCols}</tr>
+            <tr><th>Metro / Tren</th>${transitCols}</tr>
+            <tr><th>Entrada / Estancia</th>${stayCols}</tr>
+            <tr><th>Fianza y comisión</th>${depositCols}</tr>
+            <tr><th>Compatibilidad</th>${compatCols}</tr>
+            <tr><th>Acción</th>${actionCols}</tr>
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  panel.innerHTML = `
+    <div class="compare-header">
+      <div>
+        <h3>⚖️ Comparador rápido (${selectedListings.length}/3 seleccionados)</h3>
+        <p>Coste real mensual, distancia desde ${escapeHtml(ref.short)}, transporte cercano, fianza y compatibilidad</p>
+      </div>
+      <button type="button" class="secondary-button" id="toggleCompareCollapse">${compareCollapsed ? "Mostrar tabla" : "Ocultar tabla"}</button>
+    </div>
+    <div class="compare-selector">${selectorPills}</div>
+    ${bodyHtml}`;
+
+  $("#toggleCompareCollapse")?.addEventListener("click", () => {
+    compareCollapsed = !compareCollapsed;
+    renderFavoritesComparator(favList);
+  });
+  panel.querySelectorAll("[data-compare-pill]").forEach((btn) => btn.addEventListener("click", () => {
+    toggleCompareListing(Number(btn.dataset.comparePill));
+  }));
+  panel.querySelectorAll("[data-compare-remove]").forEach((btn) => btn.addEventListener("click", () => {
+    toggleCompareListing(Number(btn.dataset.compareRemove));
+  }));
+  panel.querySelectorAll("[data-compare-detail]").forEach((btn) => btn.addEventListener("click", () => {
+    openDetail(Number(btn.dataset.compareDetail));
+  }));
+  panel.querySelectorAll("[data-compare-chat]").forEach((btn) => btn.addEventListener("click", () => {
+    openThread(Number(btn.dataset.compareChat));
+  }));
+}
+
 function listingCard(listing) {
   const fav = state.favorites.includes(listing.id);
+  const inCompare = (state.compareIds || []).includes(listing.id);
   const photoCount = (listing.images || [listing.image]).length;
   const cost = getMonthlyCostInfo(listing);
+  const t = listing.primaryTransit;
+  const transitMarkup = t
+    ? `<div class="card-transit-row">
+        <span class="card-transit-text">${t.icon} ${escapeHtml(t.name)} a ${t.walkMinutes} min</span>
+        <span class="transit-badges">${renderTransitBadges(t.lines)}</span>
+      </div>`
+    : "";
   const matesMarkup = listing.housingType === "solo"
-    ? `<div class="card-mates-strip"><small>✦ Vivienda individual · sin compartir</small></div>`
+    ? `<div class="card-mates-strip"><small>✦ Vivienda individual · ${escapeHtml(listing.stayMeta.availabilityLabel)} · <span style="white-space:nowrap">mín. ${listing.stayMeta.minStayMonths} m</span></small></div>`
     : `<div class="card-mates-strip">
-        <div class="mate-mini-avatars">${(listing.mates || []).slice(0, 3).map((m) => `<span>${m.initials}</span>`).join("")}</div>
-        <small>${listing.roommates} ${listing.roommates === 1 ? "compañero" : "compañeros"} · ${listing.bills ? "Gastos incl." : "Gastos aparte"}</small>
+        <div class="mate-mini-avatars">${(listing.mates || []).slice(0, 3).map((m) => `<span>${escapeHtml(m.initials)}</span>`).join("")}</div>
+        <small>${listing.roommates} comp. · ${escapeHtml(listing.stayMeta.availabilityLabel)} · <span style="white-space:nowrap">mín. ${listing.stayMeta.minStayMonths} m</span></small>
       </div>`;
+  const compareBtnMarkup = currentView === "favorites"
+    ? `<button type="button" class="card-compare-toggle ${inCompare ? "selected" : ""}" data-compare-toggle="${listing.id}">${inCompare ? "✓ En comparador" : "+ Añadir al comparador"}</button>`
+    : "";
 
   return `<article class="card" data-id="${listing.id}">
     <div class="card-image" style="background-image:url('${listing.images[0]}')">
@@ -1190,14 +1892,16 @@ function listingCard(listing) {
       </button>
     </div>
     <div class="card-body">
-      <div class="card-title-row"><h3>${listing.title}</h3><div class="price">${listing.price} €<small>/mes</small></div></div>
-      <p class="location">${listing.unlocked ? listing.district : `${ZONE_LABELS[listing.zone] || listing.district} (zona aprox.)`}</p>
+      <div class="card-title-row"><h3>${escapeHtml(listing.title)}</h3><div class="price">${listing.price} €<small>/mes</small></div></div>
+      <p class="location">${escapeHtml(listing.unlocked ? listing.district : `${ZONE_LABELS[listing.zone] || listing.district} (zona aprox.)`)}</p>
       <p class="card-cost-note">${cost.summaryLabel}</p>
+      ${transitMarkup}
       ${matesMarkup}
       <div class="card-meta">
         <div class="commute"><svg viewBox="0 0 24 24"><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 15V7h14v8M8 7l2-4h4l2 4"/></svg>${listing.distanceKm} km · ${listing.commute} min · ${proximityLabel(listing.proximity)}</div>
         <button type="button" class="compatibility" data-detail="${listing.id}" aria-label="Ver detalles"><span>${listing.compatibility}%</span> compatible</button>
       </div>
+      ${compareBtnMarkup}
     </div>
   </article>`;
 }
@@ -1216,10 +1920,17 @@ function partnerAdMarkup() {
 function syncQuickPills() {
   const checked = new Set([...document.querySelectorAll("#filters input[value]:checked")].map((i) => i.value));
   const maxPrice = Number($("#budget").value);
-  const noneActive = checked.size === 0 && maxPrice === 1200;
+  const avail = $("#filterAvailability")?.value || "all";
+  const stay = $("#filterStay")?.value || "all";
+  const noneActive = checked.size === 0 && maxPrice === 1200 && avail === "all" && stay === "all";
   document.querySelectorAll("[data-quick-filter]").forEach((btn) => {
     const key = btn.dataset.quickFilter;
-    const isActive = key === "all" ? noneActive : key === "budget480" ? maxPrice <= 480 : checked.has(key);
+    let isActive = false;
+    if (key === "all") isActive = noneActive;
+    else if (key === "budget480") isActive = maxPrice <= 480;
+    else if (key === "avail-now") isActive = avail === "now";
+    else if (key === "stay-semester") isActive = stay === "semester";
+    else isActive = checked.has(key);
     btn.classList.toggle("active", isActive);
   });
 }
@@ -1229,6 +1940,11 @@ function render() {
   const ref = getActiveReferencePoint();
   const radiusKm = getSelectedKmRadius();
   syncQuickPills();
+
+  if (currentView === "favorites") {
+    syncCompareIds(list);
+  }
+  renderFavoritesComparator(list);
 
   const cards = list.map(listingCard);
   if (currentView === "search" && cards.length >= 2) {
@@ -1254,7 +1970,8 @@ function render() {
   $("#emptyState").hidden = list.length !== 0;
   $("#favoriteCount").textContent = state.favorites.length;
 
-  const checkedCount = document.querySelectorAll("#filters input[value]:checked").length;
+  const extraSelects = ($("#filterAvailability")?.value !== "all" ? 1 : 0) + ($("#filterStay")?.value !== "all" ? 1 : 0);
+  const checkedCount = document.querySelectorAll("#filters input[value]:checked").length + extraSelects;
   $("#activeFilterCount").textContent = checkedCount;
   $("#activeFilterCount").hidden = checkedCount === 0;
   $("#clearFilters").hidden = checkedCount === 0;
@@ -1284,7 +2001,9 @@ function drawRouteToListing(listing) {
     }).addTo(madridMap);
   }
   const tooltip = $("#mapTooltip");
-  tooltip.innerHTML = `<strong>${listing.title}</strong><br>${listing.distanceKm} km (${listing.commute} min) desde ${ref.short} · ${listing.price} €/mes · ${listing.compatibility}% compatible`;
+  const t = listing.primaryTransit;
+  const transitLine = t ? `<br>${t.icon} ${escapeHtml(t.name)} (${t.walkMinutes} min · ${t.lines.map((x) => x.label).join(", ")})` : "";
+  tooltip.innerHTML = `<strong>${escapeHtml(listing.title)}</strong><br>${listing.distanceKm} km (${listing.commute} min) desde ${escapeHtml(ref.short)} · ${listing.price} €/mes · ${listing.compatibility}% compatible${transitLine}`;
   tooltip.hidden = false;
 }
 
@@ -1300,13 +2019,24 @@ function bindCardAndMapActions() {
     const idx = state.favorites.indexOf(id);
     if (idx >= 0) {
       state.favorites.splice(idx, 1);
+      if (Array.isArray(state.compareIds)) {
+        state.compareIds = state.compareIds.filter((x) => x !== id);
+      }
       showToast("Quitado de favoritos");
     } else {
       state.favorites.push(id);
+      if (Array.isArray(state.compareIds) && state.compareIds.length < 3 && !state.compareIds.includes(id)) {
+        state.compareIds.push(id);
+      }
       showToast("Guardado en favoritos");
     }
     saveState();
     render();
+  }));
+
+  document.querySelectorAll("[data-compare-toggle]").forEach((btn) => btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleCompareListing(Number(btn.dataset.compareToggle));
   }));
 
   document.querySelectorAll(".card").forEach((c) => {
@@ -1390,6 +2120,22 @@ function openDetail(id) {
   $("#detailPrice").textContent = `${listing.price} €/mes`;
   $("#detailTitle").textContent = listing.title;
   $("#detailLocation").textContent = `${listing.unlocked ? listing.district : ZONE_LABELS[listing.zone] + " (dirección protegida)"} · a ${listing.distanceKm} km (${listing.commute} min) de ${ref.label}`;
+
+  const transitItems = [];
+  if (listing.nearestMetro && (listing.nearestMetro.distanceKm <= 3 || listing.nearestMetro.distanceKm <= listing.nearestCercanias.distanceKm)) {
+    const m = listing.nearestMetro;
+    transitItems.push(`<div class="detail-transit-item"><span>🚇 Metro ${escapeHtml(m.name)} a ${m.walkMinutes} min</span><span class="transit-badges">${renderTransitBadges(m.lines)}</span></div>`);
+  }
+  if (listing.nearestCercanias && (listing.nearestCercanias.distanceKm <= 2.8 || listing.nearestMetro.distanceKm > 1.8)) {
+    const c = listing.nearestCercanias;
+    transitItems.push(`<div class="detail-transit-item cercanias"><span>🚆 Cercanías ${escapeHtml(c.name)} a ${c.walkMinutes} min</span><span class="transit-badges">${renderTransitBadges(c.lines)}</span></div>`);
+  }
+  const detailTransitEl = $("#detailTransit");
+  if (detailTransitEl) {
+    detailTransitEl.innerHTML = transitItems.join("");
+    detailTransitEl.hidden = transitItems.length === 0;
+  }
+
   $("#detailDescription").textContent = listing.unlocked
     ? listing.description
     : "La descripción completa, las fotos interiores detalladas y los perfiles de compañeros se desbloquean al validar tu invitación o tras la aceptación del host.";
@@ -1682,6 +2428,18 @@ function applyQuickFilter(key) {
     setView("search");
     return;
   }
+  if (key === "avail-now") {
+    const sel = $("#filterAvailability");
+    if (sel) sel.value = sel.value === "now" ? "all" : "now";
+    setView("search");
+    return;
+  }
+  if (key === "stay-semester") {
+    const sel = $("#filterStay");
+    if (sel) sel.value = sel.value === "semester" ? "all" : "semester";
+    setView("search");
+    return;
+  }
   const target = filterChecks.find((i) => i.value === key);
   if (!target) return;
   target.checked = !target.checked;
@@ -1707,6 +2465,52 @@ function handleAiQuery(query) {
   const all = getAllListings();
 
   appendAiMessage(query, true);
+
+  if (q.includes("erasmus") || q.includes("cuatrimestre") || q.includes("semestre") || q.includes("corto") || q.includes("4 meses") || q.includes("5 meses")) {
+    const erasmusList = all.filter((l) => l.stayMeta.acceptsSemester).sort((a, b) => a.commute - b.commute);
+    appendAiMessage(
+      `Encontré <b>${erasmusList.length} pisos aptos para Erasmus / cuatrimestre (4–5 meses)</b>. Destacan <b>${erasmusList[0].title}</b> (${erasmusList[0].price} €/mes · ${erasmusList[0].primaryTransit.icon} ${erasmusList[0].primaryTransit.name} a ${erasmusList[0].primaryTransit.walkMinutes} min).`,
+      false,
+      erasmusList.slice(0, 2).map((x) => x.id),
+      [{ label: "Filtrar Erasmus (≤ 5 m)", onClick: () => { resetAllFilters(); $("#filterStay").value = "semester"; setView("search"); } }]
+    );
+    return;
+  }
+
+  if (q.includes("cercan") || q.includes("renfe") || q.includes("tren")) {
+    const cercaniasNear = [...all].sort((a, b) => a.nearestCercanias.distanceKm - b.nearestCercanias.distanceKm).slice(0, 2);
+    appendAiMessage(
+      `Puedes activar la capa de <b>Cercanías Renfe (C-1 a C-10)</b> directamente en el mapa para campus como Getafe, Leganés, Móstoles, UAM Cantoblanco o Alcalá. Los pisos más cercanos a Cercanías son <b>${cercaniasNear[0].title}</b> (🚆 ${cercaniasNear[0].nearestCercanias.name} a ${cercaniasNear[0].nearestCercanias.walkMinutes} min).`,
+      false,
+      cercaniasNear.map((x) => x.id),
+      [{ label: "Activar capa Cercanías", onClick: () => toggleCercaniasLayer(true) }]
+    );
+    return;
+  }
+
+  if (q.includes("metro")) {
+    const metroNear = [...all].sort((a, b) => a.nearestMetro.distanceKm - b.nearestMetro.distanceKm).slice(0, 2);
+    appendAiMessage(
+      `Cada piso calcula automáticamente su <b>boca de Metro más próxima</b>. Los más pegados al Metro son <b>${metroNear[0].title}</b> (🚇 ${metroNear[0].nearestMetro.name} a ${metroNear[0].nearestMetro.walkMinutes} min) y <b>${metroNear[1].title}</b> (🚇 ${metroNear[1].nearestMetro.name} a ${metroNear[1].nearestMetro.walkMinutes} min).`,
+      false,
+      metroNear.map((x) => x.id),
+      [{ label: "Mostrar Metro L1–L11", onClick: () => toggleMetroLayer(true) }]
+    );
+    return;
+  }
+
+  if (q.includes("septiembre") || q.includes("inmediat") || q.includes("disponible ya")) {
+    const wantSept = q.includes("septiembre");
+    const targetType = wantSept ? "september" : "now";
+    const matches = all.filter((l) => l.stayMeta.availabilityType === targetType).sort((a, b) => a.commute - b.commute);
+    appendAiMessage(
+      `Hay <b>${matches.length} opciones ${wantSept ? "para septiembre / inicio de curso" : "disponibles ya"}</b>. La más cercana a ${uni.short} es <b>${matches[0].title}</b> (${matches[0].price} €/mes).`,
+      false,
+      matches.slice(0, 2).map((x) => x.id),
+      [{ label: wantSept ? "Filtrar Septiembre" : "Filtrar Disponible ya", onClick: () => { resetAllFilters(); $("#filterAvailability").value = targetType; setView("search"); } }]
+    );
+    return;
+  }
 
   if (q.includes("nuevo") || q.includes("perdido") || q.includes("llegar") || q.includes("guía") || q.includes("guia")) {
     const nearBest = [...all].sort((a, b) => a.commute - b.commute)[0];
@@ -1839,14 +2643,52 @@ $("#refPointSelect").addEventListener("change", (e) => {
   if (val === "university") {
     state.referencePoint = { mode: "university", presetId: "", label: "", latlng: null };
     setPickingMapPoint(false);
+    if ($("#addressSearchInput")) $("#addressSearchInput").value = "";
   } else if (REFERENCE_PRESETS[val]) {
     state.referencePoint = { mode: "preset", presetId: val, label: REFERENCE_PRESETS[val].label, latlng: null };
     setPickingMapPoint(false);
+    if ($("#addressSearchInput")) $("#addressSearchInput").value = "";
   }
   saveState();
   setView("search");
   fitMapToCurrentFilter();
 });
+
+const addressInput = $("#addressSearchInput");
+if (addressInput) {
+  addressInput.addEventListener("input", (e) => handleAddressInput(e.target.value));
+  addressInput.addEventListener("focus", (e) => {
+    if (e.target.value.trim().length >= 2) handleAddressInput(e.target.value);
+  });
+  addressInput.addEventListener("keydown", (e) => {
+    const box = $("#addressSuggestions");
+    if (!box || box.hidden || !addressResults.length) {
+      if (e.key === "Enter" && addressInput.value.trim().length >= 2) {
+        e.preventDefault();
+        handleAddressInput(addressInput.value);
+      }
+      return;
+    }
+    const items = [...box.querySelectorAll(".address-suggestion-item")];
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      activeSuggestionIndex = (activeSuggestionIndex + 1) % items.length;
+      items.forEach((el, i) => el.classList.toggle("active", i === activeSuggestionIndex));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      activeSuggestionIndex = (activeSuggestionIndex - 1 + items.length) % items.length;
+      items.forEach((el, i) => el.classList.toggle("active", i === activeSuggestionIndex));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      selectAddressSuggestion(activeSuggestionIndex >= 0 ? activeSuggestionIndex : 0);
+    } else if (e.key === "Escape") {
+      hideAddressSuggestions();
+    }
+  });
+  addressInput.addEventListener("blur", () => {
+    setTimeout(hideAddressSuggestions, 150);
+  });
+}
 
 $("#pickMapPointBtn").addEventListener("click", () => {
   setPickingMapPoint(!isPickingMapPoint);
@@ -1854,6 +2696,8 @@ $("#pickMapPointBtn").addEventListener("click", () => {
 
 $("#resetMapPointBtn").addEventListener("click", () => {
   state.referencePoint = { mode: "university", presetId: "", label: "", latlng: null };
+  if ($("#addressSearchInput")) $("#addressSearchInput").value = "";
+  hideAddressSuggestions();
   saveState();
   setPickingMapPoint(false);
   setView("search");
@@ -1868,7 +2712,15 @@ function toggleMetroLayer(forceVal) {
   showToast(state.showMetro ? "Bocas y rutas de Metro (L1–L11) activadas" : "Capa de Metro oculta");
 }
 
+function toggleCercaniasLayer(forceVal) {
+  state.showCercanias = typeof forceVal === "boolean" ? forceVal : !state.showCercanias;
+  saveState();
+  renderCercaniasLayer();
+  showToast(state.showCercanias ? "Red de Cercanías Renfe (C-1 a C-10) activada" : "Capa de Cercanías oculta");
+}
+
 $("#metroToggleBtn").addEventListener("click", () => toggleMetroLayer());
+$("#cercaniasToggleBtn")?.addEventListener("click", () => toggleCercaniasLayer());
 
 document.querySelectorAll("[data-quick-filter]").forEach((btn) => btn.addEventListener("click", () => {
   applyQuickFilter(btn.dataset.quickFilter);
@@ -1879,10 +2731,14 @@ document.querySelectorAll("#filters input[value]").forEach((i) => i.addEventList
   setView("search");
   render();
 }));
+$("#filterAvailability")?.addEventListener("change", () => setView("search"));
+$("#filterStay")?.addEventListener("change", () => setView("search"));
 
 function resetAllFilters() {
   $("#proximity").value = "all";
   $("#budget").value = "1200";
+  if ($("#filterAvailability")) $("#filterAvailability").value = "all";
+  if ($("#filterStay")) $("#filterStay").value = "all";
   document.querySelectorAll("#filters input[value]").forEach((i) => { i.checked = false; });
   setView("search");
   fitMapToCurrentFilter();
@@ -2008,10 +2864,16 @@ $("#toggleFavDetail").addEventListener("click", () => {
   const idx = state.favorites.indexOf(activeDetailId);
   if (idx >= 0) {
     state.favorites.splice(idx, 1);
+    if (Array.isArray(state.compareIds)) {
+      state.compareIds = state.compareIds.filter((x) => x !== activeDetailId);
+    }
     $("#toggleFavDetail").textContent = "♡ Guardar en favoritos";
     showToast("Quitado de favoritos");
   } else {
     state.favorites.push(activeDetailId);
+    if (Array.isArray(state.compareIds) && state.compareIds.length < 3 && !state.compareIds.includes(activeDetailId)) {
+      state.compareIds.push(activeDetailId);
+    }
     $("#toggleFavDetail").textContent = "♥ Guardado en favoritos";
     showToast("Guardado en favoritos");
   }
@@ -2023,6 +2885,7 @@ $("#deleteListingBtn").addEventListener("click", () => {
   if (!activeDetailId) return;
   state.customListings = state.customListings.filter((l) => l.id !== activeDetailId);
   state.favorites = state.favorites.filter((id) => id !== activeDetailId);
+  state.compareIds = (state.compareIds || []).filter((id) => id !== activeDetailId);
   saveState();
   closeModal($("#detailBackdrop"));
   render();
@@ -2087,6 +2950,123 @@ $("#publishHousingType").addEventListener("change", (e) => {
 });
 $("#publishHostPlan").addEventListener("change", (e) => updatePublishPlanPerk(e.target.value));
 
+/* Real Local Photo Upload in Publish Modal */
+const MAX_PUBLISH_PHOTOS = 6;
+
+function compressImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("read_error"));
+    reader.onload = () => {
+      const dataUrl = reader.result;
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxWidth = 960;
+          const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", 0.78));
+        } catch {
+          resolve(dataUrl);
+        }
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderPublishPhotoPreviews() {
+  const gridEl = $("#publishPhotoPreviews");
+  const countEl = $("#publishPhotoCount");
+  if (countEl) countEl.textContent = `${uploadedPublishPhotos.length} / ${MAX_PUBLISH_PHOTOS}`;
+  if (!gridEl) return;
+  gridEl.hidden = uploadedPublishPhotos.length === 0;
+  gridEl.innerHTML = uploadedPublishPhotos.map((src, idx) => `
+    <div class="photo-preview-item" style="background-image:url('${src}')" data-photo-cover="${idx}" title="${idx === 0 ? "Foto de portada" : "Haz clic para poner como portada"}">
+      ${idx === 0 ? '<span class="photo-cover-tag">Portada</span>' : ""}
+      <button type="button" class="photo-remove-btn" data-photo-remove="${idx}" aria-label="Quitar foto">×</button>
+    </div>
+  `).join("");
+
+  gridEl.querySelectorAll("[data-photo-remove]").forEach((btn) => btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const idx = Number(btn.dataset.photoRemove);
+    uploadedPublishPhotos.splice(idx, 1);
+    renderPublishPhotoPreviews();
+  }));
+
+  gridEl.querySelectorAll("[data-photo-cover]").forEach((tile) => tile.addEventListener("click", () => {
+    const idx = Number(tile.dataset.photoCover);
+    if (idx <= 0) return;
+    const [picked] = uploadedPublishPhotos.splice(idx, 1);
+    uploadedPublishPhotos.unshift(picked);
+    renderPublishPhotoPreviews();
+    showToast("Foto marcada como portada");
+  }));
+}
+
+async function handlePublishFiles(fileList) {
+  const files = [...(fileList || [])].filter((f) => f.type && f.type.startsWith("image/"));
+  if (!files.length) {
+    showToast("Selecciona archivos de imagen (JPG, PNG o WebP)");
+    return;
+  }
+  const remaining = MAX_PUBLISH_PHOTOS - uploadedPublishPhotos.length;
+  if (remaining <= 0) {
+    showToast(`Máximo ${MAX_PUBLISH_PHOTOS} fotos por anuncio`);
+    return;
+  }
+  const toProcess = files.slice(0, remaining);
+  let added = 0;
+  for (const file of toProcess) {
+    try {
+      const dataUrl = await compressImageFile(file);
+      uploadedPublishPhotos.push(dataUrl);
+      added += 1;
+    } catch {
+      try {
+        uploadedPublishPhotos.push(URL.createObjectURL(file));
+        added += 1;
+      } catch {}
+    }
+  }
+  renderPublishPhotoPreviews();
+  if (added > 0) {
+    showToast(added === 1 ? "1 foto añadida al anuncio" : `${added} fotos añadidas al anuncio`);
+  }
+  if (files.length > remaining) {
+    showToast(`Solo se añadieron ${remaining} fotos (máximo ${MAX_PUBLISH_PHOTOS})`);
+  }
+}
+
+const photoDropzone = $("#publishPhotoDropzone");
+const photoInput = $("#publishPhotosInput");
+if (photoDropzone && photoInput) {
+  photoDropzone.addEventListener("click", () => photoInput.click());
+  photoInput.addEventListener("change", (e) => {
+    if (e.target.files?.length) handlePublishFiles(e.target.files);
+    e.target.value = "";
+  });
+  photoDropzone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    photoDropzone.classList.add("dragover");
+  });
+  photoDropzone.addEventListener("dragleave", () => {
+    photoDropzone.classList.remove("dragover");
+  });
+  photoDropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    photoDropzone.classList.remove("dragover");
+    if (e.dataTransfer?.files?.length) handlePublishFiles(e.dataTransfer.files);
+  });
+}
+
 $("#publishForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const data = new FormData(e.currentTarget);
@@ -2100,6 +3080,18 @@ $("#publishForm").addEventListener("submit", (e) => {
   const isPrivate = data.get("visibility") === "private";
   const isPro = data.get("hostPlan") === "pro";
   const isSponsored = Boolean(data.get("sponsored"));
+  const availabilityType = data.get("availabilityType") || "now";
+  const minStayMonths = Number(data.get("minStayMonths")) || 5;
+  const availableText = availabilityType === "september" ? "1 de septiembre" : "Disponible ya";
+  const minStayText = minStayMonths <= 5
+    ? `${minStayMonths} meses (Erasmus / cuatrimestre)`
+    : `${minStayMonths} meses (curso)`;
+  const listingImages = uploadedPublishPhotos.length
+    ? [...uploadedPublishPhotos]
+    : [
+        "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80"
+      ];
 
   const newListing = {
     id: Date.now(),
@@ -2110,6 +3102,8 @@ $("#publishForm").addEventListener("submit", (e) => {
     price: Number(data.get("price")),
     housingType,
     roommates: housingType === "solo" ? 0 : Number(data.get("roommates")),
+    availabilityType,
+    minStayMonths,
     verified: !isAnon,
     public: !isPrivate,
     pro: isPro,
@@ -2118,18 +3112,15 @@ $("#publishForm").addEventListener("submit", (e) => {
     video: Boolean(data.get("video")),
     inviteCode: (data.get("inviteCode") || "VALLEY24").trim(),
     description: (data.get("description") || "").trim() || "Vacante recién publicada en Roomie con trato directo y condiciones claras.",
-    specs: { size: housingType === "solo" ? "34 m²" : "13 m²", bed: "Cama 135 cm", floor: "3ª planta", available: "Disponible ya" },
-    conditions: { deposit: "1 mes de fianza", minStay: "5 meses", contract: "Contrato verificado", rules: data.get("bills") ? "Gastos incluidos" : "Gastos aparte" },
+    specs: { size: housingType === "solo" ? "34 m²" : "13 m²", bed: "Cama 135 cm", floor: "3ª planta", available: availableText },
+    conditions: { deposit: "1 mes de fianza", minStay: minStayText, contract: "Contrato verificado", rules: data.get("bills") ? "Gastos incluidos" : "Gastos aparte" },
     amenities: [
       data.get("bills") ? "Gastos incluidos" : "Gastos transparentes",
       housingType === "solo" ? "Uso individual" : "Piso compartido",
       "Wi-Fi fibra"
     ],
     profile: { schedule: state.profile.schedule, cleanliness: state.profile.cleanliness, vibe: state.profile.vibe, pets: state.profile.pets },
-    images: [
-      "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80"
-    ],
+    images: listingImages,
     markers: [baseCoords[0] + jitter(), baseCoords[1] + jitter()],
     host: {
       name: hostName,
@@ -2158,10 +3149,12 @@ $("#publishForm").addEventListener("submit", (e) => {
   setView("search");
   closeModal($("#publishBackdrop"));
   e.currentTarget.reset();
+  uploadedPublishPhotos = [];
+  renderPublishPhotoPreviews();
   updatePublishPlanPerk("free");
   $("#publishInviteField").hidden = true;
   $("#publishRoommatesLabel").hidden = false;
-  showToast(isPrivate ? "Vacante privada publicada" : "Vacante publicada");
+  showToast(isPrivate ? "Vacante privada publicada" : "Vacante publicada con éxito");
 });
 
 /* Profile Modal */
@@ -2246,6 +3239,9 @@ $("#arrivalForm").addEventListener("submit", (e) => {
     const billsCheck = [...document.querySelectorAll("#filters input")].find((i) => i.value === "bills");
     if (billsCheck) billsCheck.checked = true;
   }
+  if (fd.get("availableNow") && $("#filterAvailability")) {
+    $("#filterAvailability").value = "now";
+  }
   $("#sortBy").value = "commute";
   setView("search");
   closeModal($("#arrivalBackdrop"));
@@ -2277,6 +3273,7 @@ document.querySelectorAll(".nav-item, .dock-btn[data-view]").forEach((item) => {
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    hideAddressSuggestions();
     if (isPickingMapPoint) setPickingMapPoint(false);
     ["#detailBackdrop", "#chatBackdrop", "#publishBackdrop", "#profileBackdrop", "#arrivalBackdrop", "#reserveBackdrop", "#aiPanel"].forEach((sel) => {
       const el = $(sel);

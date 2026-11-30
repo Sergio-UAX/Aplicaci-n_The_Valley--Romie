@@ -48,6 +48,11 @@
       <div class="search-field ref-point-field">
         <label for="refPointSelect">Punto de referencia</label>
         <select id="refPointSelect"></select>
+        <div class="address-search-wrap">
+          <input type="search" id="addressSearchInput" class="address-search-input" placeholder="Buscar calle o empresa en Madrid..." autocomplete="off" aria-label="Buscar calle o dirección en la Comunidad de Madrid" aria-expanded="false" aria-controls="addressSuggestions">
+          <span class="address-spinner" id="addressSpinner" hidden aria-hidden="true"></span>
+          <div class="address-suggestions" id="addressSuggestions" role="listbox" hidden></div>
+        </div>
       </div>
       <div class="search-field">
         <label for="proximity">Cercanía / Distancia</label>
@@ -103,12 +108,28 @@
           <button type="button" class="quick-pill active" data-quick-filter="all">Todos</button>
           <button type="button" class="quick-pill" data-quick-filter="shared">Compartir piso</button>
           <button type="button" class="quick-pill" data-quick-filter="solo">Sin compartir</button>
+          <button type="button" class="quick-pill" data-quick-filter="avail-now">⚡ Disponible ya</button>
+          <button type="button" class="quick-pill" data-quick-filter="stay-semester">🎓 Erasmus (4–5 m)</button>
           <button type="button" class="quick-pill" data-quick-filter="budget480">Hasta 480 €/mes</button>
           <button type="button" class="quick-pill" data-quick-filter="bills">Gastos incluidos</button>
           <button type="button" class="quick-pill" data-quick-filter="public">Públicos</button>
           <button type="button" class="quick-pill" data-quick-filter="private">🔒 Privados</button>
         </div>
         <div class="filters" id="filters">
+          <label class="filter-select-label">Entrada
+            <select id="filterAvailability" aria-label="Fecha de entrada">
+              <option value="all">Cualquiera</option>
+              <option value="now">Disponible ya</option>
+              <option value="september">Septiembre / Inicio curso</option>
+            </select>
+          </label>
+          <label class="filter-select-label">Estancia
+            <select id="filterStay" aria-label="Duración de estancia">
+              <option value="all">Cualquiera</option>
+              <option value="semester">Erasmus / Cuatrimestre (≤ 5 meses)</option>
+              <option value="full-year">Curso completo (6–10 meses)</option>
+            </select>
+          </label>
           <label><input type="checkbox" value="shared"> Compartir piso</label>
           <label><input type="checkbox" value="solo"> Sin compartir (Estudio)</label>
           <label><input type="checkbox" value="verified"> Perfiles verificados</label>
@@ -118,6 +139,7 @@
           <label><input type="checkbox" value="video"> Con vídeo tour</label>
           <button type="button" class="clear-filters" id="clearFilters" hidden>Limpiar filtros</button>
         </div>
+        <section class="compare-panel" id="comparePanel" aria-label="Comparador de pisos favoritos" hidden></section>
         <div class="listing-grid" id="listingGrid"></div>
         <div class="empty-state" id="emptyState" hidden>
           <span>⌕</span>
@@ -128,13 +150,15 @@
       </div>
 
       <aside class="map-column" aria-label="Mapa de la Comunidad de Madrid">
-        <div class="map-toolbar" aria-label="Controles del mapa y Metro">
+        <div class="map-toolbar" aria-label="Controles del mapa, Metro y Cercanías">
           <div class="map-toolbar-row">
             <button type="button" class="map-pin-btn" id="pickMapPointBtn">📍 Fijar punto en mapa</button>
             <button type="button" class="map-pin-btn metro-toggle-btn" id="metroToggleBtn" aria-pressed="false">🚇 Metro L1–L11 <span class="metro-state-tag" id="metroStateTag">Oculto</span></button>
+            <button type="button" class="map-pin-btn cercanias-toggle-btn" id="cercaniasToggleBtn" aria-pressed="false">🚆 Cercanías <span class="metro-state-tag" id="cercaniasStateTag">Oculto</span></button>
             <button type="button" class="map-reset-pin" id="resetMapPointBtn" hidden>🎓 Volver al campus</button>
           </div>
           <div class="metro-lines-bar" id="metroLinesBar" hidden></div>
+          <div class="metro-lines-bar cercanias-lines-bar" id="cercaniasLinesBar" hidden></div>
         </div>
         <div class="map" id="interactiveMap">
           <div class="leaflet-map" id="madridMap"></div>
@@ -198,6 +222,7 @@
           </div>
           <h2 id="detailTitle"></h2>
           <p class="detail-location" id="detailLocation"></p>
+          <div class="detail-transit" id="detailTransit"></div>
           <p class="detail-description" id="detailDescription"></p>
           <div id="detailSpecs" class="detail-specs"></div>
           <div id="detailConditions" class="detail-conditions"></div>
@@ -323,9 +348,27 @@
               <option value="latina">Latina · Puerta del Ángel</option>
               <option value="retiro">Retiro · Pacífico</option>
               <option value="getafe">Getafe · Campus UC3M</option>
+              <option value="alcobendas">Alcobendas · Campus UAM</option>
+              <option value="alcala">Alcalá de Henares · UAH</option>
             </select>
           </label>
           <label>Precio (€/mes)<input required name="price" type="number" min="150" max="2000" placeholder="480"></label>
+        </div>
+        <div class="form-row">
+          <label>Disponibilidad
+            <select name="availabilityType">
+              <option value="now">Disponible ya (inmediata)</option>
+              <option value="september">1 de septiembre (inicio curso)</option>
+            </select>
+          </label>
+          <label>Estancia mínima
+            <select name="minStayMonths">
+              <option value="4">4 meses (Erasmus / cuatrimestre)</option>
+              <option value="5" selected>5 meses (cuatrimestre)</option>
+              <option value="6">6 meses</option>
+              <option value="9">9 meses (curso completo)</option>
+            </select>
+          </label>
         </div>
         <div class="form-row">
           <label>Modalidad
@@ -363,6 +406,18 @@
         <label class="check-row"><input type="checkbox" name="sponsored"> Impulsar con publicidad destacada (+9 €/semana en primeras posiciones)</label>
         <label id="publishInviteField" hidden>Código de invitación (opcional)<input name="inviteCode" placeholder="Ej. VALLEY24"></label>
         <label>Descripción<textarea name="description" rows="3" placeholder="Cuenta qué ofrece el piso, servicios incluidos y cómo es la convivencia..."></textarea></label>
+        <div class="photo-upload-field">
+          <div class="photo-upload-head">
+            <span class="photo-upload-label">Fotos del piso (opcional · hasta 6 fotos reales)</span>
+            <span class="photo-upload-count" id="publishPhotoCount">0 / 6</span>
+          </div>
+          <input type="file" id="publishPhotosInput" accept="image/*" multiple hidden>
+          <button type="button" class="photo-dropzone" id="publishPhotoDropzone">
+            <span class="photo-dropzone-icon">📷</span>
+            <span><strong>Subir fotos desde tu dispositivo</strong><small>Haz clic o arrastra imágenes JPG, PNG o WebP (la primera será portada)</small></span>
+          </button>
+          <div class="photo-preview-grid" id="publishPhotoPreviews" hidden></div>
+        </div>
         <div class="publish-checks">
           <label class="check-row"><input type="checkbox" name="bills"> Gastos incluidos (agua, luz, wifi)</label>
           <label class="check-row"><input type="checkbox" name="video"> Incluir recorrido en vídeo tour</label>
@@ -478,6 +533,7 @@
           </label>
         </div>
         <label class="check-row"><input type="checkbox" name="bills" checked> Priorizar gastos incluidos (sin sustos en facturas)</label>
+        <label class="check-row"><input type="checkbox" name="availableNow"> Solo pisos disponibles ya (entrada inmediata)</label>
         <button class="primary-button" type="submit">Encontrar pisos rápidos ahora</button>
       </form>
     </section>
